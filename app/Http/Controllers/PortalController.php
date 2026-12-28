@@ -145,7 +145,7 @@ class PortalController extends Controller
      */
     private function datosBase(): array
     {
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
 
         return [
             'institucion' => $institucion,

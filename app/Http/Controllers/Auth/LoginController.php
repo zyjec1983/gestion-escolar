@@ -41,7 +41,7 @@ class LoginController extends Controller
                 ->orderBy('orden')
                 ->orderBy('id')
                 ->get(),
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
         ]);
     }
 
@@ -173,7 +173,7 @@ class LoginController extends Controller
 
         return view('auth.seleccionar-perfil', [
             'perfiles' => $perfiles,
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
         ]);
     }
 

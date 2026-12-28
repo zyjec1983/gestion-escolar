@@ -105,7 +105,7 @@ class RendimientoController extends Controller
             'resumen_materias' => $servicio->resumenAgrupado($filas, 'materia'),
             'distribucion' => $servicio->distribucion($filas),
             'alumnos' => $servicio->resumenAlumnos($filas),
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
         ];
     }
 

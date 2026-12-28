@@ -168,7 +168,7 @@ class DerivacionController extends Controller
 
         $pdf = Pdf::loadView('dece.pdf.derivacion', [
             'derivacion' => $derivacion,
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
             'fechaEmision' => now(),
         ])->setPaper('a4', 'portrait');
 

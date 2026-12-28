@@ -51,7 +51,7 @@
         <div class="d-flex align-items-center gap-3">
             @if($miembro && $miembro->fotoUrl())
             <img src="{{ $miembro->fotoUrl() }}" alt="{{ $miembro->nombre }}"
-                class="rounded-circle border" style="width:56px;height:56px;object-fit:cover;">
+                class="rounded-circle border" style="width:80px;height:80px;object-fit:cover;">
             @endif
             <input type="file" name="foto" class="form-control" accept="image/png,image/jpeg,image/webp">
         </div>

@@ -112,7 +112,7 @@ class EstudiantesRiesgoController extends Controller
             'estudiantes' => $estudiantes,
             'total_rojo' => $estudiantes->where('nivel', 'rojo')->count(),
             'total_amarillo' => $estudiantes->where('nivel', 'amarillo')->count(),
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
         ];
     }
 

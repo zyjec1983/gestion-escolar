@@ -48,7 +48,7 @@ class RendimientoAcademico
     /** Sistema de evaluación configurado en la institución. */
     public function sistemaEvaluacion(): string
     {
-        return Institucion::first()?->sistema_evaluacion ?? 'quimestre';
+        return Institucion::actual()?->sistema_evaluacion ?? 'quimestre';
     }
 
     /**

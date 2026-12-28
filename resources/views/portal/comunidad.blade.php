@@ -35,7 +35,7 @@
                         <img src="{{ $miembro->fotoUrl() }}" alt="{{ $miembro->nombre }}" class="miembro-foto mx-auto mb-3">
                         @else
                         <div class="rounded-circle bg-navy text-warning d-inline-flex align-items-center justify-content-center mx-auto mb-3"
-                             style="width:76px;height:76px;">
+                             style="width:128px;height:128px;">
                             <i class="bi bi-person-hearts fs-2"></i>
                         </div>
                         @endif

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Institucion;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +26,10 @@ return new class extends Migration
                     ->where('id', $institucion->id)
                     ->update(['zona_horaria' => valorDesfaseHorario($redondeado)]);
             });
+
+        // La actualización anterior no pasa por Eloquent, así que hay que
+        // invalidar la institución cacheada para que el nuevo desfase se use.
+        Institucion::olvidarCache();
     }
 
     public function down(): void

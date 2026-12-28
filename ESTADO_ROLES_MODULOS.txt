@@ -83,8 +83,9 @@ resultados", "Anterior", "Siguiente", tamaño compacto y sin SVG).
   Controlador: ProfileController
 
 - Notificaciones de circulares por correo y SMS .......... (ready)
-  Ruta: POST /mensajes (cuando el mensaje se marca como circular)
-  El alumno recibe el aviso en su correo y celular registrados.
+  Ruta: POST /mensajes (cuando una autoridad marca el mensaje como circular)
+  El alumno recibe el aviso en su correo y celular registrados; no ve la
+  casilla "Enviar como circular" en su compositor.
 
 Observación: el alumno NO entra al módulo DECE ni a configuración. El menú
 solo le muestra sus opciones.
@@ -127,17 +128,20 @@ solo le muestra sus opciones.
   Controlador: AulaVirtualController
   Puede consultar materiales y grupos; no puede crear ni borrar.
 
-- Mensajes a docentes, inspección, DECE y vicerrectorado . (ready)
+- Mensajes a docentes de sus hijos ....................... (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController@compositorData
-  El compositor muestra materias, docentes y áreas de autoridad.
+  El compositor muestra solo las materias y los docentes que dictan en los
+  cursos y paralelos de sus representados. El servidor rechaza cualquier otro
+  destinatario, incluidas las áreas de autoridad.
 
 - Perfil ................................................. (ready)
   Rutas: GET/POST /perfil
 
 - Notificaciones de circulares por correo y SMS .......... (ready)
-  Ruta: POST /mensajes (circular)
-  Recibe el aviso en correo y celular registrados.
+  Ruta: POST /mensajes (circular enviada por una autoridad)
+  Recibe el aviso en correo y celular registrados; su compositor no muestra la
+  casilla de circular.
 
 ===============================================================================
  3. DOCENTE  ->  VERIFICADO OK
@@ -187,7 +191,8 @@ solo le muestra sus opciones.
 - Mensajes ............................................... (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController
-  Puede escribir al estudiante o a su representante.
+  Solo puede escribir a estudiantes o representantes de los cursos y paralelos
+  que tiene asignados; el servidor valida el destinatario.
 
 - Derivación de casos al DECE ............................ (ready)
   Rutas: GET/POST /dece/derivaciones
@@ -196,7 +201,8 @@ solo le muestra sus opciones.
 - Perfil ................................................. (ready)
 
 - Notificaciones de circulares por correo y SMS .......... (ready)
-  Ruta: POST /mensajes (circular)
+  Ruta: POST /mensajes (circular enviada por una autoridad)
+  Recibe el aviso, pero no puede marcar la casilla de circular.
 
 ===============================================================================
  4. INSPECTOR (INSPECCION)  ->  VERIFICADO OK
@@ -238,7 +244,8 @@ solo le muestra sus opciones.
 - Mensajes y difusión .................................... (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController
-  Puede enviar a un estudiante, curso, nivel o toda la comunidad.
+  Ve todos los cursos y puede enviar a un estudiante, curso, nivel o toda la
+  comunidad.
 
 - Circulares con correo y SMS ............................ (ready)
   Ruta: POST /mensajes con "es_circular" y alcance
@@ -358,6 +365,8 @@ solo le muestra sus opciones.
 - Mensajes y difusión .................................... (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController
+  Ve todos los cursos y puede enviar mensajes masivos por curso, nivel o toda
+  la comunidad, además de marcarlos como circular (correo y SMS).
 
 - Perfil ................................................. (ready)
 
@@ -396,11 +405,13 @@ solo le muestra sus opciones.
   Menú: "Panel institucional" es un grupo con chevron (Dashboard, Rendimiento
   académico y Estudiantes en riesgo) y marca solo el módulo abierto.
 
-- Mensajes a representantes legales ....................... (ready)
+- Mensajes a representantes legales y difusión ............ (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController
-  El modal encadena curso → estudiante → representante legal. El servidor
-  deriva el destinatario del alumno elegido y nunca envía a estudiantes.
+  Ve todos los cursos. En el envío individual el modal encadena curso →
+  estudiante → representante legal y el servidor deriva el destinatario del
+  alumno elegido (nunca envía a estudiantes). También puede difundir a todos
+  los representantes por curso, nivel o comunidad y marcar la circular.
 
 - Accesos compartidos en modo lectura .................... (ready)
   Rutas heredadas:
@@ -454,11 +465,13 @@ posterior.
   Semáforo por promedio, materias reprobadas y asistencia; ficha sin datos
   clínicos del DECE.
 
-- Mensajes a representantes legales ....................... (ready)
+- Mensajes a representantes legales y difusión ............ (ready)
   Rutas: GET/POST /mensajes
   Controlador: MensajeController
-  El modal encadena curso → estudiante → representante legal. El servidor
-  deriva el destinatario del alumno elegido y nunca envía a estudiantes.
+  Ve todos los cursos. En el envío individual el modal encadena curso →
+  estudiante → representante legal y el servidor deriva el destinatario del
+  alumno elegido (nunca envía a estudiantes). También puede difundir a todos
+  los representantes por curso, nivel o comunidad y marcar la circular.
 
 - Accesos compartidos en modo lectura .................... (ready)
   Rutas heredadas:
@@ -468,8 +481,6 @@ posterior.
   - GET /inspeccion/observaciones y reportes
   - GET /planificaciones y /planificaciones/bitacora
   - GET /mensajes (bandeja; el compositor propio se describe arriba)
-  - El compositor de mensajes del representante muestra Vicerrectorado como
-    área de contacto.
 
 - Circulares institucionales .............................. (ready)
   Rutas: GET/POST/DELETE /admin/circulares
@@ -506,8 +517,8 @@ en "Control académico" y "Registros académicos".
     Textos e imágenes, Pre-registro, Historia, Útiles escolares y Descargas) y
     Comunidad educativa.
   - Apariencia: Apariencia del sistema (chevron con General, Carrusel del
-    portal, Carrusel del login y Apariencia). Cada opción abre su propia vista,
-    sin pestañas ni ?tab=.
+    portal, Carrusel del login, Apariencia y Notificaciones). Cada opción abre
+    su propia vista, sin pestañas ni ?tab=.
   - Usuarios y seguridad: Usuarios y roles.
   - Gestión académica: Malla curricular (alta, edición y eliminación de años,
     materias por año, períodos de 40 minutos y bloqueo de años/materias) y
@@ -695,16 +706,18 @@ en "Control académico" y "Registros académicos".
          GET /admin/configuracion/carrusel     (Carrusel del portal)
          GET /admin/configuracion/carrusel-login (Carrusel del login)
          GET /admin/configuracion/apariencia   (Apariencia)
+         GET /admin/configuracion/notificaciones (Notificaciones)
   Rutas POST:
          POST /admin/configuracion/institucion,
          POST /admin/configuracion/sistema-evaluacion,
          POST /admin/configuracion/zona-horaria,
-         POST /admin/configuracion/apariencia
+         POST /admin/configuracion/apariencia,
+         POST /admin/configuracion/notificaciones
   Controlador: Admin\ConfiguracionController
   Las vistas comparten el encabezado y los avisos de
   admin/configuracion/_mensajes.blade.php. Los enlaces antiguos con
-  ?tab=institucion|carrusel|carrusel-login|apariencia se redirigen a la vista
-  correspondiente.
+  ?tab=institucion|carrusel|carrusel-login|apariencia|notificaciones se
+  redirigen a la vista correspondiente.
 
 - Institución, logo y favicon ............................ (ready)
   Rutas: GET /admin/configuracion/institucion (vista Institución)
@@ -721,6 +734,17 @@ en "Control académico" y "Registros académicos".
   Paleta por defecto: azul Microsoft Word (#2B579A); seleccionado/hover
   #3E6DB5; letras blancas y negrilla al pasar o seleccionar.
 
+- Notificaciones: SMTP y WhatsApp ......................... (ready)
+  Rutas: GET/POST /admin/configuracion/notificaciones
+  Clase: App\Support\ConfiguracionNotificaciones
+  Guarda en `ajustes` el servidor SMTP (host, puerto, cifrado, usuario,
+  contraseña, remitente) y el número de WhatsApp institucional, con URL y
+  token opcionales del servicio. La contraseña y el token se cifran con la
+  APP_KEY y nunca se devuelven al navegador. Al guardar, el SMTP se aplica a
+  config('mail.*') en tiempo de ejecución: no hace falta editar el .env ni
+  reiniciar. Si el WhatsApp está activo, reemplaza al SMS para no duplicar
+  avisos; sin URL de servicio los mensajes se registran en el log.
+
 - Carrusel del portal y del login ........................ (ready)
   Rutas GET: /admin/configuracion/carrusel y /admin/configuracion/carrusel-login
   Rutas CRUD: /admin/hero-slides (crear, editar, eliminar, velocidad)
@@ -736,10 +760,10 @@ en "Control académico" y "Registros académicos".
   Aparece en el menú como "Matrículas e inscripciones". Al aprobar una
   solicitud se crea la cuenta del representante con su cédula y correo.
 
-- Notificaciones de circulares por correo y SMS .......... (ready)
-  Canales: correo (Laravel Notifications) y SMS (driver log o webhook).
-  Para producción: configurar SMS_DRIVER=webhook, SMS_WEBHOOK_URL y
-  SMS_WEBHOOK_TOKEN en .env. Con SMS_DRIVER=log el SMS queda en el log.
+- Notificaciones de circulares por correo, WhatsApp o SMS (ready)
+  Canales: correo (Laravel Notifications), WhatsApp y SMS. El correo y el
+  WhatsApp se configuran en Configuración → Notificaciones. Si WhatsApp está
+  activo reemplaza al SMS; si no, se usa el SMS con SMS_DRIVER=log|webhook.
 
 - Funciones operativas dentro del panel ADMIN ............. (ready)
   Matrículas, actualización de datos, traslados y corrección extraordinaria de
@@ -759,22 +783,40 @@ en "Control académico" y "Registros académicos".
 
 - Correo electrónico ..................................... (ready)
   Clase: App\Notifications\CircularRecibida (canal mail)
-  Usa el email de la cuenta del destinatario.
+  Usa el email de la cuenta del destinatario. El servidor SMTP se configura
+  en Configuración → Notificaciones; si está desactivado se usa MAIL_MAILER.
+
+- WhatsApp ................................................ (ready)
+  Clase: App\Notifications\Channels\WhatsAppChannel
+  Usa users.telefono. Se activa en Configuración → Notificaciones y envía al
+  webhook configurado con el número institucional como remitente. Sin webhook,
+  el driver log escribe el mensaje en storage/logs (modo de prueba).
 
 - SMS .................................................... (ready)
   Clase: App\Notifications\Channels\SmsChannel
-  Usa users.telefono. Drivers:
+  Usa users.telefono. Se usa cuando el WhatsApp no está activo. Drivers:
   - log: escribe en storage/logs (desarrollo).
   - webhook: envía a SMS_WEBHOOK_URL (producción, requiere credenciales).
 
 - Marcado del mensaje .................................... (ready)
   Columna mensajes.es_circular + casilla "Enviar como circular" en el
-  compositor de mensajes. Ruta: POST /mensajes.
+  compositor de mensajes. Ruta: POST /mensajes. Solo RECTORA, VICERRECTORA,
+  SECRETARIA e INSPECCION ven la casilla y pueden activarla; el servidor
+  fuerza es_circular = false para el resto de los roles.
 
 - Difusión masiva ........................................ (ready)
-  Si el mensaje es circular y se envía a un curso, nivel o comunidad, cada
-  destinatario recibe su correo y SMS. Los avisos se envían después del
-  commit de la base de datos.
+  Solo RECTORA, VICERRECTORA, SECRETARIA e INSPECCION ven todos los cursos y
+  pueden enviar por curso, nivel o toda la comunidad. Rectorado y
+  Vicerrectorado envían únicamente a representantes legales; Secretaría e
+  Inspección envían a estudiantes y representantes. Si el mensaje es circular,
+  cada destinatario recibe su correo y su aviso por WhatsApp o SMS después
+  del commit de la base de datos.
+
+- Caché de consultas frecuentes ........................... (ready)
+  La institución (App\Models\Institucion::actual), el tema (App\Support\Tema)
+  y el contenido del portal (App\Models\SiteContent) se guardan en la caché
+  configurada (CACHE_STORE=database). Se invalidan automáticamente al guardar
+  desde el panel y la migración de zona horaria limpia la institución cacheada.
 
 ===============================================================================
  11. ACCESO, LOGIN Y PERFIL ACTIVO (transversal a todos los roles)

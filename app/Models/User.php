@@ -391,4 +391,18 @@ class User extends Authenticatable
     {
         return $this->telefono ?: null;
     }
+
+    /**
+     * Teléfono que usa el canal WhatsApp de las notificaciones.
+     *
+     * Qué hace: Laravel busca `routeNotificationForWhatsapp` cuando la
+     * notificación incluye el canal WhatsApp. Se devuelve el teléfono
+     * registrado en el perfil, igual que para SMS.
+     * Conecta con: App\Notifications\Channels\WhatsAppChannel.
+     * Ruta: POST /mensajes (mensajes.store) cuando el mensaje es circular.
+     */
+    public function routeNotificationForWhatsapp(): ?string
+    {
+        return $this->telefono ?: null;
+    }
 }

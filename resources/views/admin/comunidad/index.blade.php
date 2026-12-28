@@ -93,7 +93,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th style="width:64px;">Foto</th>
+                            <th style="width:80px;">Foto</th>
                             <th>Cargo / nombres</th>
                             <th>Responsabilidad</th>
                             <th style="width:90px;">Orden</th>
@@ -107,10 +107,10 @@
                             <td>
                                 @if($miembro->fotoUrl())
                                 <img src="{{ $miembro->fotoUrl() }}" alt="{{ $miembro->nombre }}"
-                                    class="rounded-circle border" style="width:44px;height:44px;object-fit:cover;">
+                                    class="rounded-circle border" style="width:64px;height:64px;object-fit:cover;">
                                 @else
                                 <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light border text-muted"
-                                    style="width:44px;height:44px;"><i class="bi bi-person"></i></span>
+                                    style="width:64px;height:64px;"><i class="bi bi-person"></i></span>
                                 @endif
                             </td>
                             <td>

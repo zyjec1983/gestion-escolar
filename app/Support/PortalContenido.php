@@ -79,8 +79,11 @@ class PortalContenido
                 'grupo' => 'institucion', 'etiqueta' => 'Eslogan', 'tipo' => 'texto',
                 'por_defecto' => 'Fe, Ciencia, Fraternidad y Servicio',
             ],
+            // La clave conserva el nombre histórico para no perder el contenido
+            // ya guardado, pero la etiqueta es institucional: el sistema no es
+            // exclusivo de un colegio franciscano.
             'institucion.lema_franciscano' => [
-                'grupo' => 'institucion', 'etiqueta' => 'Lema franciscano', 'tipo' => 'texto',
+                'grupo' => 'institucion', 'etiqueta' => 'Lema institucional', 'tipo' => 'texto',
                 'por_defecto' => 'Paz y Bien • Congregación de Hermanas Franciscanas de María Inmaculada',
             ],
             'institucion.ciudad' => [

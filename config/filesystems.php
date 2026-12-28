@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // /storage se sirve desde el disco público (StoragePublicController).
+            // Si Laravel sirviera este disco privado, las rutas /storage del
+            // enlace simbólico devolverían 403 cuando el enlace no existe.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -41,7 +44,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // URL relativa: funciona igual en cualquier host, puerto o dominio
+            // de producción, sin depender del APP_URL configurado.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

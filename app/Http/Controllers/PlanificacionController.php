@@ -381,7 +381,7 @@ class PlanificacionController extends Controller
             : collect([$unidad]);
 
         $auditorias = $this->historialAuditoria($unidad);
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
 
         return view('planificaciones.print', compact('unidad', 'grupo', 'auditorias', 'institucion'));
     }

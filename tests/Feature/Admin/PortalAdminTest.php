@@ -162,6 +162,7 @@ class PortalAdminTest extends TestCase
         $miembro = ComunidadMiembro::firstOrFail();
         $this->assertSame('Matemáticas', $miembro->area);
         Storage::disk('public')->assertExists($miembro->foto_path);
+        $this->assertSame(Storage::disk('public')->url($miembro->foto_path), $miembro->fotoUrl());
 
         $this->actingAs($admin)->put(route('admin.comunidad.update', $miembro), [
             'cargo' => 'Coordinadora de Matemáticas',

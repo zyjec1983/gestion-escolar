@@ -27,14 +27,16 @@ class CircularNotificacionTest extends TestCase
     {
         Notification::fake();
 
-        $docente = User::factory()->docente()->create();
+        $inspector = User::factory()->create(['rol' => 'INSPECCION']);
         $estudiante = User::factory()->estudiante()->create(['telefono' => '0999999999']);
+        $alumno = Alumno::factory()->create(['user_id' => $estudiante->id]);
 
-        $this->actingAs($docente)
+        $this->actingAs($inspector)
             ->post(route('mensajes.store'), [
                 'asunto' => 'Circular de matrícula',
                 'cuerpo_contenido' => 'Estimadas familias, revise el proceso.',
-                'destinatario_id' => $estudiante->id,
+                'alcance' => 'estudiante',
+                'alumno_id' => $alumno->id,
                 'es_circular' => 1,
             ])
             ->assertRedirect();
@@ -59,14 +61,16 @@ class CircularNotificacionTest extends TestCase
     {
         Notification::fake();
 
-        $docente = User::factory()->docente()->create();
+        $inspector = User::factory()->create(['rol' => 'INSPECCION']);
         $estudiante = User::factory()->estudiante()->create(['telefono' => '0999999999']);
+        $alumno = Alumno::factory()->create(['user_id' => $estudiante->id]);
 
-        $this->actingAs($docente)
+        $this->actingAs($inspector)
             ->post(route('mensajes.store'), [
                 'asunto' => 'Consulta interna',
                 'cuerpo_contenido' => 'Mensaje sin aviso externo.',
-                'destinatario_id' => $estudiante->id,
+                'alcance' => 'estudiante',
+                'alumno_id' => $alumno->id,
             ])
             ->assertRedirect();
 

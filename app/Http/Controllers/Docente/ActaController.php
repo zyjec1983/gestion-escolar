@@ -65,12 +65,12 @@ class ActaController extends Controller
         $claseId = $request->query('clase_docente_id', $clases->first()?->id);
         $clase = $clases->firstWhere('id', $claseId) ?? $clases->first();
 
-        $sistema = Institucion::first()?->sistema_evaluacion ?? 'quimestre';
+        $sistema = Institucion::actual()?->sistema_evaluacion ?? 'quimestre';
         $opciones = $this->opcionesNotas($sistema);
         $tipo = $request->query('tipo', 'quimestral') === 'parcial' ? 'parcial' : 'quimestral';
         $parcial = (int) $request->query('parcial', ($tipo === 'parcial' ? $opciones[0]['parcial'] ?? 1 : 1));
 
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
         $filas = [];
 
         if ($clase) {

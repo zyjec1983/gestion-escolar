@@ -38,7 +38,7 @@ class ReporteController extends Controller
         $datos = $this->datos($request);
 
         $pdf = Pdf::loadView('dece.pdf.reporte-general', $datos + [
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
             'fechaEmision' => now(),
         ])->setPaper('a4', 'portrait');
 

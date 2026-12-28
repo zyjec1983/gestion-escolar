@@ -8,8 +8,8 @@ use App\Models\ClaseDocente;
 use App\Models\Curso;
 use App\Models\Mensaje;
 use App\Models\Paralelo;
-use App\Models\PeriodoLectivo;
 use App\Models\User;
+use App\Services\Mensajes\ValidadorDestinatario;
 use App\Services\Notificaciones\NotificadorCircular;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -20,7 +20,16 @@ use Illuminate\Validation\Rule;
 
 class MensajeController extends Controller
 {
-    public function __construct(private readonly NotificadorCircular $notificadorCircular) {}
+    /** Roles con acceso a todos los cursos, difusión masiva y circulares. */
+    private const ROLES_CON_DIFUSION = ['RECTORA', 'VICERRECTORA', 'SECRETARIA', 'INSPECCION'];
+
+    /** Rectorado y Vicerrectorado escriben solo a representantes legales. */
+    private const ROLES_DIRECTIVOS = ['RECTORA', 'VICERRECTORA'];
+
+    public function __construct(
+        private readonly NotificadorCircular $notificadorCircular,
+        private readonly ValidadorDestinatario $validadorDestinatario,
+    ) {}
 
     /**
      * Bandeja de mensajes del usuario autenticado.
@@ -145,30 +154,37 @@ class MensajeController extends Controller
 
     public function store(Request $request)
     {
-        $puedeDifundir = in_array($request->user()->rol, ['INSPECCION', 'SECRETARIA'], true);
+        $emisor = $request->user();
+        $rol = $emisor->rol;
+        $puedeDifundir = in_array($rol, self::ROLES_CON_DIFUSION, true);
         // Rectorado y Vicerrectorado solo escriben a representantes legales; el
         // destinatario se deriva del estudiante elegido, nunca del cliente.
-        $esDirectivo = in_array($request->user()->rol, ['RECTORA', 'VICERRECTORA'], true);
+        $esDirectivo = in_array($rol, self::ROLES_DIRECTIVOS, true);
         $esRespuesta = $request->filled('hilo_id');
         $alcance = $request->input('alcance');
 
         $validated = $request->validate([
             'asunto' => 'required|string|max:255',
             'cuerpo_contenido' => 'nullable|string',
-            'destinatario_id' => ($puedeDifundir || $esDirectivo) ? 'nullable|exists:users,id' : 'required|exists:users,id',
+            'destinatario_id' => $puedeDifundir ? 'nullable|exists:users,id' : 'required|exists:users,id',
             'contexto_estudiante_id' => 'nullable|exists:alumnos,id',
             'hilo_id' => 'nullable|exists:mensajes,id',
             'adjunto' => 'nullable|file|max:5120',
-            // Una circular dispara el aviso por correo y SMS al destinatario.
+            // Una circular dispara el aviso por correo y SMS; solo las autoridades pueden marcarla.
             'es_circular' => 'nullable|boolean',
-            // Inspección y Secretaría difunden por alcance, salvo que respondan.
-            'alcance' => $puedeDifundir && ! $esRespuesta ? 'required|in:estudiante,nivel,curso,comunidad' : 'nullable|in:estudiante,nivel,curso,comunidad',
-            'alumno_id' => Rule::requiredIf($alcance === 'estudiante' || ($esDirectivo && ! $esRespuesta)).'|nullable|exists:alumnos,id',
-            'nivel_educativo' => Rule::requiredIf($alcance === 'nivel').'|nullable|in:basica,bachillerato',
-            'curso_id' => Rule::requiredIf($alcance === 'curso').'|nullable|exists:cursos,id',
+            // Las autoridades difunden por alcance, salvo que respondan.
+            'alcance' => 'nullable|in:estudiante,nivel,curso,comunidad',
+            'alumno_id' => Rule::requiredIf($alcance === 'estudiante' || ($esDirectivo && ! $esRespuesta && empty($alcance))).'|nullable|exists:alumnos,id',
+            'nivel_educativo' => Rule::requiredIf(! $esRespuesta && $alcance === 'nivel').'|nullable|in:basica,bachillerato',
+            'curso_id' => Rule::requiredIf(! $esRespuesta && $alcance === 'curso').'|nullable|exists:cursos,id',
         ]);
 
-        if ($puedeDifundir && ! empty($validated['alcance'])) {
+        // Solo Rectorado, Vicerrectorado, Secretaría e Inspección pueden
+        // disparar el aviso institucional por correo y SMS, aunque el cliente
+        // manipule el formulario.
+        $validated['es_circular'] = $puedeDifundir && (bool) ($validated['es_circular'] ?? false);
+
+        if ($puedeDifundir && ! $esRespuesta && ! empty($validated['alcance'])) {
             return $this->enviarDifusion($request, $validated);
         }
 
@@ -178,19 +194,22 @@ class MensajeController extends Controller
 
         if (! empty($validated['hilo_id'])) {
             $hiloOrigen = Mensaje::find($validated['hilo_id']);
-            if (! $hiloOrigen || ! $this->participaEn($request->user(), $hiloOrigen)) {
+            if (! $hiloOrigen || ! $this->participaEn($emisor, $hiloOrigen)) {
                 abort(403, 'Hilo de conversación inválido.');
             }
         }
 
-        if ($request->user()->rol === 'ESTUDIANTE') {
+        if ($rol === 'DOCENTE') {
+            $validated['contexto_estudiante_id'] = $this->validadorDestinatario
+                ->contextoParaDocente($emisor, $validated);
+        } elseif ($rol === 'REPRESENTANTE') {
+            $validated['contexto_estudiante_id'] = $this->validadorDestinatario
+                ->contextoParaRepresentante($emisor, $validated);
+        } elseif ($rol === 'ESTUDIANTE') {
             $destinatario = User::find($validated['destinatario_id']);
-            $docentes = collect($this->compositorData($request->user())->get('cursos', []))
-                ->flatMap(fn ($curso) => collect($curso['materias'] ?? []))
-                ->flatMap(fn ($materia) => collect($materia['docentes'] ?? []))
-                ->pluck('id');
 
-            if (! $destinatario || $destinatario->rol !== 'DOCENTE' || ! $docentes->contains($destinatario->id)) {
+            if (! $destinatario || $destinatario->rol !== 'DOCENTE'
+                || ! $this->validadorDestinatario->docentesDeEstudiante($emisor)->contains($destinatario->id)) {
                 abort(403, 'Solo puedes enviar mensajes a tus docentes.');
             }
         }
@@ -341,6 +360,7 @@ class MensajeController extends Controller
     {
         $emisor = $request->user();
         $alcance = $validated['alcance'];
+        $esDirectivo = in_array($emisor->rol, self::ROLES_DIRECTIVOS, true);
 
         $contextoId = null;
 
@@ -352,7 +372,9 @@ class MensajeController extends Controller
             }
 
             $contextoId = $alumno->id;
-            $destinatarios = collect([$alumno->user_id, $alumno->representante_user_id]);
+            $destinatarios = $esDirectivo
+                ? collect([$alumno->representante_user_id])
+                : collect([$alumno->user_id, $alumno->representante_user_id]);
         } else {
             $destinatarios = $this->destinatariosDeGrupo($emisor, $alcance, $validated);
         }
@@ -432,11 +454,21 @@ class MensajeController extends Controller
      */
     private function destinatariosDeGrupo(User $emisor, string $alcance, array $validated): Collection
     {
+        $esDirectivo = in_array($emisor->rol, self::ROLES_DIRECTIVOS, true);
+
         if ($alcance === 'comunidad') {
-            return User::where('id', '!=', $emisor->id)->pluck('id');
+            $query = User::where('id', '!=', $emisor->id);
+
+            return $esDirectivo
+                ? $query->where('rol', 'REPRESENTANTE')->pluck('id')
+                : $query->pluck('id');
         }
 
-        $query = Alumno::query()->whereNotNull('user_id');
+        $query = Alumno::query();
+
+        if (! $esDirectivo) {
+            $query->whereNotNull('user_id');
+        }
 
         if ($alcance === 'nivel') {
             $esBasica = ($validated['nivel_educativo'] ?? null) === 'basica';
@@ -462,9 +494,11 @@ class MensajeController extends Controller
         // Ojo: van los usuarios, no los alumnos. El id del alumno y el de su
         // cuenta no coinciden.
         $alumnos = $query->get(['user_id', 'representante_user_id']);
+        $destinatarios = $esDirectivo
+            ? $alumnos->pluck('representante_user_id')
+            : $alumnos->pluck('user_id')->merge($alumnos->pluck('representante_user_id'));
 
-        return $alumnos->pluck('user_id')
-            ->merge($alumnos->pluck('representante_user_id'))
+        return $destinatarios
             ->filter()
             ->reject(fn ($id) => $id === $emisor->id)
             ->unique()
@@ -472,89 +506,56 @@ class MensajeController extends Controller
     }
 
     /**
-     * Cursos del centro con sus paralelos y alumnos, para que el modal del
-     * inspector pueda encadenar curso → paralelo → estudiante sin recargar.
+     * Todos los cursos del centro con sus paralelos y alumnos, para que los
+     * roles con difusión encadenen curso → paralelo → estudiante o envíen a
+     * todo un curso, nivel o comunidad sin recargar.
      */
     private function cursosParaDifusion(): Collection
     {
-        return Curso::orderBy('nombre')->get(['id', 'nombre'])->map(function (Curso $curso) {
-            $paralelos = Paralelo::orderBy('nombre')->get(['id', 'nombre']);
+        $paralelos = Paralelo::orderBy('nombre')->get(['id', 'nombre']);
+
+        return Curso::orderBy('nombre')->get(['id', 'nombre'])->map(function (Curso $curso) use ($paralelos) {
+            $alumnosDelCurso = Alumno::with([
+                'representante',
+                'matriculas' => fn ($q) => $q->where('curso_id', $curso->id)->with('paralelo'),
+            ])
+                ->whereHas('matriculas', fn ($q) => $q->where('curso_id', $curso->id))
+                ->orderBy('apellidos')->orderBy('nombres')
+                ->get();
+
+            $alumnos = $alumnosDelCurso->map(function (Alumno $a) {
+                $paralelo = $a->matriculas->first()?->paralelo?->nombre;
+
+                return [
+                    'id' => $a->id,
+                    'label' => trim($a->apellidos.' '.$a->nombres).($paralelo ? ' ('.$paralelo.')' : ''),
+                    'estudiante_user_id' => $a->user_id,
+                    'representante_id' => $a->representante_user_id,
+                    'representante_nombre' => $a->representante
+                        ? trim($a->representante->name.' '.$a->representante->apellidos)
+                        : null,
+                ];
+            })->values();
 
             return [
                 'id' => $curso->id,
                 'nombre' => $curso->nombre,
                 'es_bachillerato' => str_contains($curso->nombre, 'BACHILLERATO'),
-                'total_alumnos' => Alumno::whereHas('matriculas', fn ($q) => $q->where('curso_id', $curso->id))->count(),
-                'paralelos' => $paralelos->map(function ($paralelo) use ($curso) {
-                    $alumnos = Alumno::with('representante')
-                        ->whereHas('matriculas', fn ($q) => $q
-                            ->where('curso_id', $curso->id)
-                            ->where('paralelo_id', $paralelo->id))
-                        ->orderBy('apellidos')->orderBy('nombres')
-                        ->get();
+                'total_alumnos' => $alumnosDelCurso->count(),
+                'alumnos' => $alumnos,
+                'paralelos' => $paralelos->map(function ($paralelo) use ($alumnosDelCurso, $alumnos) {
+                    $idsDelParalelo = $alumnosDelCurso
+                        ->filter(fn (Alumno $a) => $a->matriculas->contains('paralelo_id', $paralelo->id))
+                        ->pluck('id');
 
                     return [
                         'id' => $paralelo->id,
                         'nombre' => $paralelo->nombre,
-                        'alumnos' => $alumnos->map(fn ($a) => [
-                            'id' => $a->id,
-                            'label' => trim($a->apellidos.' '.$a->nombres),
-                            'estudiante_user_id' => $a->user_id,
-                            'representante_id' => $a->representante_user_id,
-                            'representante_nombre' => $a->representante
-                                ? nombreCorto($a->representante->name)
-                                : null,
-                        ])->values(),
+                        'alumnos' => $alumnos->filter(fn ($a) => $idsDelParalelo->contains($a['id']))->values(),
                     ];
                 })->values(),
             ];
         })->values();
-    }
-
-    /**
-     * Cursos con sus estudiantes y el representante legal de cada uno. Lo usan
-     * Rectorado y Vicerrectorado para encadenar curso → estudiante → representante.
-     */
-    private function cursosParaDirectivos(): Collection
-    {
-        $periodo = PeriodoLectivo::where('activo', true)->first();
-
-        return Curso::orderBy('nombre')->get(['id', 'nombre'])
-            ->map(function (Curso $curso) use ($periodo) {
-                $alumnos = Alumno::with([
-                    'representante',
-                    'matriculas' => fn ($q) => $q
-                        ->where('curso_id', $curso->id)
-                        ->when($periodo, fn ($sub) => $sub->where('periodo_id', $periodo->id))
-                        ->with('paralelo'),
-                ])
-                    ->whereHas('matriculas', fn ($q) => $q
-                        ->where('curso_id', $curso->id)
-                        ->when($periodo, fn ($sub) => $sub->where('periodo_id', $periodo->id)))
-                    ->orderBy('apellidos')
-                    ->orderBy('nombres')
-                    ->get();
-
-                return [
-                    'id' => $curso->id,
-                    'nombre' => $curso->nombre,
-                    'alumnos' => $alumnos->map(function (Alumno $alumno) {
-                        $paralelo = $alumno->matriculas->first()?->paralelo?->nombre;
-
-                        return [
-                            'id' => $alumno->id,
-                            'label' => trim($alumno->apellidos.' '.$alumno->nombres)
-                                .($paralelo ? ' ('.$paralelo.')' : ''),
-                            'representante_id' => $alumno->representante_user_id,
-                            'representante_nombre' => $alumno->representante
-                                ? trim($alumno->representante->name.' '.$alumno->representante->apellidos)
-                                : null,
-                        ];
-                    })->values(),
-                ];
-            })
-            ->filter(fn (array $curso) => $curso['alumnos']->isNotEmpty())
-            ->values();
     }
 
     private function esEmisor(User $user, Mensaje $mensaje): bool
@@ -658,14 +659,10 @@ class MensajeController extends Controller
             return collect(['rol' => 'DOCENTE', 'clases' => $clasesData]);
         }
 
-        if (in_array($user->rol, ['INSPECCION', 'SECRETARIA'], true)) {
+        // Solo Rectorado, Vicerrectorado, Secretaría e Inspección ven todos los
+        // cursos y pueden difundir mensajes masivos.
+        if (in_array($user->rol, self::ROLES_CON_DIFUSION, true)) {
             return collect(['rol' => $user->rol, 'cursos' => $this->cursosParaDifusion()]);
-        }
-
-        // Rectorado y Vicerrectorado: solo representantes legales, agrupados
-        // por curso para el modal de redacción.
-        if (in_array($user->rol, ['RECTORA', 'VICERRECTORA'], true)) {
-            return collect(['rol' => $user->rol, 'cursos' => $this->cursosParaDirectivos()]);
         }
 
         // Representantes y estudiantes: un curso por cada hijo/matrícula, con
@@ -712,36 +709,9 @@ class MensajeController extends Controller
             }
         }
 
-        // Áreas de autoridad a las que el representante puede escribir. Se
-        // muestran siempre (aunque hoy no tengan usuarios registrados) para
-        // que la separación Inspección / DECE / Vicerrectorado sea visible.
-        $autoridades = collect();
-
-        if ($user->rol === 'REPRESENTANTE') {
-            $porRol = User::whereIn('rol', ['INSPECCION', 'DECE', 'VICERRECTORA'])
-                ->orderBy('apellidos')
-                ->orderBy('name')
-                ->get()
-                ->groupBy('rol');
-
-            $autoridades = collect([
-                'INSPECCION' => 'Inspección',
-                'DECE' => 'DECE',
-                'VICERRECTORA' => 'Vicerrectorado',
-            ])->map(fn (string $area, string $rol) => [
-                'rol' => $rol,
-                'area' => $area,
-                'usuarios' => ($porRol[$rol] ?? collect())->map(fn (User $u) => [
-                    'id' => $u->id,
-                    'nombre' => trim($u->name.' '.$u->apellidos),
-                ])->values(),
-            ])->values();
-        }
-
         return collect([
             'rol' => $user->rol,
             'cursos' => $cursos,
-            'autoridades' => $autoridades,
         ]);
     }
 }

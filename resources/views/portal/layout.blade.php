@@ -178,8 +178,8 @@
             box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
         }
         .miembro-foto {
-            width: 88px;
-            height: 88px;
+            width: 128px;
+            height: 128px;
             object-fit: cover;
             border-radius: 50%;
             border: 4px solid #fff;

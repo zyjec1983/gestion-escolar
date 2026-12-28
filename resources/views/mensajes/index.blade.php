@@ -151,12 +151,50 @@
                                 </div>
                             </div>
                         </div>
-                    @elseif(in_array($compositor['rol'], ['INSPECCION', 'SECRETARIA']))
+                    @elseif(in_array($compositor['rol'], ['RECTORA', 'VICERRECTORA', 'SECRETARIA', 'INSPECCION']))
+                        @php $esDirectivoCompositor = in_array($compositor['rol'], ['RECTORA', 'VICERRECTORA'], true); @endphp
+                        @if($esDirectivoCompositor)
+                            <div id="boxDirectivoIndividual" class="mb-2">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-5">
+                                        <label for="dirCurso" class="form-label">Curso</label>
+                                        <select id="dirCurso" class="form-select">
+                                            <option value="">Seleccione curso...</option>
+                                            @foreach($compositor['cursos'] as $curso)
+                                                <option value="{{ $curso['id'] }}">{{ $curso['nombre'] }} ({{ $curso['alumnos']->count() }})</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="dirAlumno" class="form-label">Estudiante</label>
+                                        <select id="dirAlumno" class="form-select" disabled>
+                                            <option value="">Seleccione estudiante...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Representante legal</label>
+                                        <div class="border rounded px-2 py-1 bg-light small" style="min-height: 38px;">
+                                            <strong id="dirRepresentante" class="text-muted">—</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="alumno_id" id="dirAlumnoId" value="">
+                                <div class="alert alert-info py-2 px-3 small mb-0">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Rectorado y Vicerrectorado envían mensajes únicamente al representante legal del estudiante seleccionado.
+                                </div>
+                            </div>
+                        @endif
+
                         <div class="mb-2">
                             <label for="compAlcance" class="form-label fw-semibold">Alcance de envío</label>
                             <select name="alcance" id="compAlcance" class="form-select">
-                                <option value="">Seleccione alcance...</option>
-                                <option value="estudiante">Un estudiante y su representante</option>
+                                @if($esDirectivoCompositor)
+                                    <option value="">Un representante legal (por estudiante)</option>
+                                @else
+                                    <option value="">Seleccione alcance...</option>
+                                    <option value="estudiante">Un estudiante y su representante</option>
+                                @endif
                                 <option value="curso">Todos los de un curso</option>
                                 <option value="nivel">Todos de un nivel educativo</option>
                                 <option value="comunidad">Toda la comunidad educativa</option>
@@ -200,37 +238,12 @@
 
                         <div id="boxComunidadIns" class="d-none mb-2">
                             <div class="alert alert-info py-2 px-3 small mb-0">
-                                Llegará a todos los estudiantes, representantes, docentes y autoridades del centro.
+                                @if($esDirectivoCompositor)
+                                    Llegará a todos los representantes legales del centro.
+                                @else
+                                    Llegará a todos los estudiantes, representantes, docentes y autoridades del centro.
+                                @endif
                             </div>
-                        </div>
-                    @elseif(in_array($compositor['rol'], ['RECTORA', 'VICERRECTORA']))
-                        <div class="row g-2 mb-2">
-                            <div class="col-md-5">
-                                <label for="dirCurso" class="form-label">Curso</label>
-                                <select id="dirCurso" class="form-select">
-                                    <option value="">Seleccione curso...</option>
-                                    @foreach($compositor['cursos'] as $curso)
-                                        <option value="{{ $curso['id'] }}">{{ $curso['nombre'] }} ({{ $curso['alumnos']->count() }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="dirAlumno" class="form-label">Estudiante</label>
-                                <select id="dirAlumno" class="form-select" disabled>
-                                    <option value="">Seleccione estudiante...</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Representante legal</label>
-                                <div class="border rounded px-2 py-1 bg-light small" style="min-height: 38px;">
-                                    <strong id="dirRepresentante" class="text-muted">—</strong>
-                                </div>
-                            </div>
-                        </div>
-                        <input type="hidden" name="alumno_id" id="dirAlumnoId" value="">
-                        <div class="alert alert-info py-2 px-3 small">
-                            <i class="bi bi-info-circle me-1"></i>
-                            Rectorado y Vicerrectorado envían mensajes únicamente al representante legal del estudiante seleccionado.
                         </div>
                     @else
                         <div class="row g-2 mb-2">
@@ -244,12 +257,12 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Materia o área</label>
+                                <label class="form-label">Materia</label>
                                 <div class="dropdown">
                                     <button class="btn btn-outline-secondary w-100 text-start text-truncate dropdown-toggle"
                                             type="button" id="compDestinoBtn"
                                             data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
-                                        Seleccione materia o área...
+                                        Seleccione materia...
                                     </button>
                                     <ul class="dropdown-menu w-100 shadow" id="compDestinoMenu"
                                         style="max-height: 320px; overflow-y: auto;"></ul>
@@ -258,9 +271,9 @@
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-md-6">
-                                <label class="form-label">Nombre</label>
+                                <label class="form-label">Docente</label>
                                 <select id="compNombre" class="form-select" disabled>
-                                    <option value="">Seleccione materia o área...</option>
+                                    <option value="">Seleccione materia...</option>
                                 </select>
                             </div>
                         </div>
@@ -278,16 +291,18 @@
                         <label class="form-label">Mensaje</label>
                         <textarea name="cuerpo_contenido" rows="4" class="form-control"></textarea>
                     </div>
-                    {{-- Circular: al enviar se avisa por correo y SMS al contacto registrado. --}}
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" name="es_circular" id="esCircular" value="1">
-                        <label class="form-check-label fw-semibold" for="esCircular">
-                            Enviar como circular (correo y SMS)
-                        </label>
-                        <div class="form-text">
-                            Se enviará el aviso institucional al correo y al celular registrados del destinatario.
+                    {{-- Solo las autoridades pueden enviar circulares con aviso por correo y SMS. --}}
+                    @if(in_array($compositor['rol'], ['RECTORA', 'VICERRECTORA', 'SECRETARIA', 'INSPECCION'], true))
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="es_circular" id="esCircular" value="1">
+                            <label class="form-check-label fw-semibold" for="esCircular">
+                                Enviar como circular (correo y SMS)
+                            </label>
+                            <div class="form-text">
+                                Se enviará el aviso institucional al correo y al celular registrados del destinatario.
+                            </div>
                         </div>
-                    </div>
+                    @endif
                     <div class="mb-3">
                         <label class="form-label">Adjunto (opcional, imágenes o PDF, máx. 5 MB)</label>
                         <input type="file" name="adjunto" class="form-control" accept=".pdf,image/*">
@@ -414,6 +429,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var comp = @json($compositor);
+    var esDirectivoComp = ['RECTORA', 'VICERRECTORA'].indexOf(comp.rol) !== -1;
     var selClase = document.getElementById('compClase');
     if (selClase) {
         var selEstudiante = document.getElementById('compEstudiante');
@@ -591,8 +607,20 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             if (boxesIns[alcance]) boxesIns[alcance].classList.remove('d-none');
 
+            var boxDirectivo = document.getElementById('boxDirectivoIndividual');
+            if (boxDirectivo) boxDirectivo.classList.toggle('d-none', alcance !== '');
+
+            reiniciarDestinatario();
+            var dirAlumnoId = document.getElementById('dirAlumnoId');
+            if (dirAlumnoId && alcance !== '') dirAlumnoId.value = '';
+
             var ayuda = document.getElementById('compAyuda');
-            var textos = {
+            var textos = esDirectivoComp ? {
+                '': 'Seleccione un estudiante para escribir a su representante legal.',
+                curso: 'Se enviará a los representantes legales de todos los alumnos del curso.',
+                nivel: 'Se enviará a los representantes legales de todos los alumnos del nivel.',
+                comunidad: 'Se enviará a todos los representantes legales del centro.',
+            } : {
                 estudiante: 'Seleccione el estudiante: el mensaje llegará a él y a su representante.',
                 curso: 'Se enviará a todos los alumnos del curso y a sus representantes.',
                 nivel: 'Se enviará a todos los alumnos del nivel y a sus representantes.',
@@ -673,16 +701,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return li;
         }
 
-        function crearDivisorMenu() {
-            var li = document.createElement('li');
-            var hr = document.createElement('hr');
-            hr.className = 'dropdown-divider';
-            li.appendChild(hr);
-            return li;
-        }
-
         function reiniciarNombre() {
-            selNombre.innerHTML = '<option value="">Seleccione materia o área...</option>';
+            selNombre.innerHTML = '<option value="">Seleccione materia...</option>';
             selNombre.disabled = true;
             reiniciarDestinatario();
         }
@@ -700,20 +720,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     menuDestino.appendChild(crearItemMenu(m.nombre, false, function () { elegirMateriaComp(m); }));
                 });
             }
-
-            var areas = comp.autoridades || [];
-            if (areas.length) {
-                menuDestino.appendChild(crearDivisorMenu());
-                menuDestino.appendChild(crearEncabezadoMenu('Inspección / DECE / Vicerrectorado'));
-                areas.forEach(function (a) {
-                    var vacia = !(a.usuarios || []).length;
-                    menuDestino.appendChild(crearItemMenu(
-                        a.area + (vacia ? ' (sin usuarios registrados)' : ''),
-                        vacia,
-                        function () { elegirAreaComp(a); }
-                    ));
-                });
-            }
         }
 
         function elegirMateriaComp(materia) {
@@ -729,23 +735,6 @@ document.addEventListener('DOMContentLoaded', function () {
             selNombre.disabled = !(materia.docentes || []).length;
             if ((materia.docentes || []).length === 1) {
                 selNombre.value = materia.docentes[0].id;
-            }
-            actualizarNombreComp();
-        }
-
-        function elegirAreaComp(area) {
-            btnDestino.textContent = area.area;
-            selNombre.innerHTML = '<option value="">Seleccione ' + area.area.toLowerCase() + '...</option>';
-            (area.usuarios || []).forEach(function (u) {
-                var opt = document.createElement('option');
-                opt.value = u.id;
-                opt.textContent = u.nombre;
-                opt.dataset.contexto = cursoActual ? cursoActual.alumno_id : '';
-                selNombre.appendChild(opt);
-            });
-            selNombre.disabled = !(area.usuarios || []).length;
-            if ((area.usuarios || []).length === 1) {
-                selNombre.value = area.usuarios[0].id;
             }
             actualizarNombreComp();
         }
@@ -768,11 +757,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         selCursoComp.addEventListener('change', function () {
             cursoActual = cursoCompPorId(selCursoComp.value);
-            btnDestino.textContent = 'Seleccione materia o área...';
+            btnDestino.textContent = 'Seleccione materia...';
             reiniciarNombre();
             pintarMenuDestino();
             var ayuda = document.getElementById('compAyuda');
-            if (ayuda) ayuda.textContent = cursoActual ? 'Seleccione la materia o el área.' : '';
+            if (ayuda) ayuda.textContent = cursoActual ? 'Seleccione la materia.' : '';
         });
 
         selNombre.addEventListener('change', actualizarNombreComp);

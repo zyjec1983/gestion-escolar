@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Models\Mensaje;
 use App\Notifications\Channels\SmsChannel;
+use App\Notifications\Channels\WhatsAppChannel;
+use App\Support\ConfiguracionNotificaciones;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -11,11 +13,13 @@ use Illuminate\Notifications\Notification;
 /**
  * Aviso de circular recibida.
  *
- * Qué hace: envía un correo y un SMS al contacto registrado cuando un mensaje
- * se marca como circular. El texto es institucional y no incluye datos
- * sensibles: solo invita a leer la notificación en la plataforma.
+ * Qué hace: envía un correo y un mensaje al contacto registrado cuando un
+ * mensaje se marca como circular. Si WhatsApp está activo en Configuración se
+ * usa ese canal; de lo contrario se mantiene el SMS. El texto es institucional
+ * y no incluye datos sensibles: solo invita a leer la notificación.
  * Conecta con: App\Services\Notificaciones\NotificadorCircular,
- * SmsChannel, App\Models\User (email y teléfono) y MensajeController.
+ * SmsChannel, WhatsAppChannel, App\Models\User (email y teléfono) y
+ * MensajeController.
  * Ruta: POST /mensajes (mensajes.store).
  */
 class CircularRecibida extends Notification
@@ -41,7 +45,11 @@ class CircularRecibida extends Notification
         }
 
         if (! empty($notifiable->telefono)) {
-            $canales[] = SmsChannel::class;
+            // WhatsApp reemplaza al SMS cuando el administrador lo activa;
+            // así el contacto no recibe el mismo aviso dos veces.
+            $canales[] = ConfiguracionNotificaciones::whatsappConfigurado()
+                ? WhatsAppChannel::class
+                : SmsChannel::class;
         }
 
         return $canales;
@@ -60,6 +68,12 @@ class CircularRecibida extends Notification
 
     /** Texto que consume el canal SMS. */
     public function toSms(object $notifiable): string
+    {
+        return self::TEXTO;
+    }
+
+    /** Texto que consume el canal WhatsApp. */
+    public function toWhatsapp(object $notifiable): string
     {
         return self::TEXTO;
     }

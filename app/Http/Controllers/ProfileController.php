@@ -56,7 +56,7 @@ class ProfileController extends Controller
         }
 
         return view('auth.cambiar-password', [
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
         ]);
     }
 

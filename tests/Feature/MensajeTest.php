@@ -11,7 +11,9 @@ use App\Models\Mensaje;
 use App\Models\Paralelo;
 use App\Models\PeriodoLectivo;
 use App\Models\User;
+use App\Notifications\CircularRecibida;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MensajeTest extends TestCase
@@ -295,6 +297,30 @@ class MensajeTest extends TestCase
         $this->assertDatabaseCount('mensajes', 0);
     }
 
+    public function test_api_docente_y_representante_no_eluden_los_destinatarios_permitidos(): void
+    {
+        $ctx = $this->crearCtx();
+        $otroDocente = User::factory()->docente()->create();
+        $otroRepresentante = User::factory()->representante()->create();
+
+        $this->actingAs($ctx['docente'], 'sanctum')
+            ->postJson('/api/mensajes', [
+                'asunto' => 'Fuera de mi clase',
+                'destinatario_id' => $otroRepresentante->id,
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($ctx['representante'], 'sanctum')
+            ->postJson('/api/mensajes', [
+                'asunto' => 'Docente ajeno',
+                'destinatario_id' => $otroDocente->id,
+                'contexto_estudiante_id' => $ctx['alumno']->id,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('mensajes', 0);
+    }
+
     public function test_representante_ve_compositor_por_materia_con_docente(): void
     {
         $ctx = $this->crearCtx();
@@ -304,12 +330,14 @@ class MensajeTest extends TestCase
             ->get(route('mensajes.index'))
             ->assertOk()
             ->assertSee('Estudiante / Curso')
-            ->assertSee('Materia o área')
-            ->assertSee('Inspección / DECE / Vicerrectorado');
+            ->assertSee('Materia')
+            ->assertDontSee('Inspección / DECE / Vicerrectorado')
+            ->assertDontSee('Enviar como circular');
 
         $compositor = $respuesta->viewData('compositor');
         $this->assertNotEquals('DOCENTE', $compositor['rol']);
         $this->assertCount(1, $compositor['cursos']);
+        $this->assertArrayNotHasKey('autoridades', $compositor);
 
         $curso = $compositor['cursos'][0];
         $this->assertEquals($ctx['alumno']->id, $curso['alumno_id']);
@@ -317,16 +345,6 @@ class MensajeTest extends TestCase
         $this->assertEquals('Lengua', $curso['materias'][0]['nombre']);
         $this->assertCount(1, $curso['materias'][0]['docentes']);
         $this->assertEquals($ctx['docente']->id, $curso['materias'][0]['docentes'][0]['id']);
-
-        // Las tres áreas siempre están presentes, aunque DECE y Vicerrectorado
-        // todavía no tengan cuentas registradas.
-        $areas = collect($compositor['autoridades'])->keyBy('rol');
-        $this->assertCount(3, $areas);
-        $this->assertEquals('Inspección', $areas['INSPECCION']['area']);
-        $this->assertCount(1, $areas['INSPECCION']['usuarios']);
-        $this->assertEquals('MARIA INSPECTORA', $areas['INSPECCION']['usuarios'][0]['nombre']);
-        $this->assertCount(0, $areas['DECE']['usuarios']);
-        $this->assertCount(0, $areas['VICERRECTORA']['usuarios']);
     }
 
     public function test_representante_con_dos_hijos_ve_un_curso_por_matricula(): void
@@ -534,21 +552,18 @@ class MensajeTest extends TestCase
     public function test_responder_permanece_en_el_hilo_y_un_mensaje_nuevo_abre_otra_linea(): void
     {
         $ctx = $this->crearCtx();
-        $companero = User::factory()->representante()->create();
-        $companero->name = 'MENDOZA';
-        $companero->apellidos = 'ANDRADE';
-        $companero->save();
+        $representante = $ctx['representante'];
 
         $respuesta = $this->actingAs($ctx['docente'])->post(route('mensajes.store'), [
             'asunto' => 'Tarea de lecturas',
             'cuerpo_contenido' => 'Primer aviso',
-            'destinatario_id' => $companero->id,
+            'destinatario_id' => $representante->id,
             'contexto_estudiante_id' => $ctx['alumno']->id,
         ])->assertRedirect();
         $raiz = Mensaje::where('cuerpo_contenido', 'Primer aviso')->first();
         $this->assertNull($raiz->hilo_id);
 
-        $this->actingAs($companero)->post(route('mensajes.store'), [
+        $this->actingAs($representante)->post(route('mensajes.store'), [
             'asunto' => 'Re: Tarea de lecturas',
             'cuerpo_contenido' => 'Respuesta al aviso',
             'destinatario_id' => $ctx['docente']->id,
@@ -559,7 +574,7 @@ class MensajeTest extends TestCase
         $this->actingAs($ctx['docente'])->post(route('mensajes.store'), [
             'asunto' => 'Nuevo aviso',
             'cuerpo_contenido' => 'Segundo aviso, mensaje nuevo',
-            'destinatario_id' => $companero->id,
+            'destinatario_id' => $representante->id,
             'contexto_estudiante_id' => $ctx['alumno']->id,
         ])->assertRedirect();
 
@@ -601,5 +616,152 @@ class MensajeTest extends TestCase
                 'hilo_id' => $ajeno->id,
             ])
             ->assertForbidden();
+    }
+
+    public function test_solo_autoridades_ven_la_casilla_de_circular(): void
+    {
+        $ctx = $this->crearCtx();
+
+        $autoridades = [
+            User::factory()->rectora()->create(),
+            User::factory()->vicerrectora()->create(),
+            User::factory()->secretaria()->create(),
+            User::factory()->create(['rol' => 'INSPECCION']),
+        ];
+
+        foreach ($autoridades as $autoridad) {
+            $this->actingAs($autoridad)->get(route('mensajes.index'))
+                ->assertOk()
+                ->assertSee('Enviar como circular (correo y SMS)');
+        }
+
+        foreach ([$ctx['docente'], $ctx['representante'], $ctx['estudiante']] as $usuario) {
+            $this->actingAs($usuario)->get(route('mensajes.index'))
+                ->assertOk()
+                ->assertDontSee('Enviar como circular (correo y SMS)');
+        }
+    }
+
+    public function test_docente_y_representante_no_pueden_enviar_circulares_por_backend(): void
+    {
+        Notification::fake();
+        $ctx = $this->crearCtx();
+
+        $this->actingAs($ctx['docente'])->post(route('mensajes.store'), [
+            'asunto' => 'Aviso de clase',
+            'cuerpo_contenido' => 'Sin circular',
+            'destinatario_id' => $ctx['representante']->id,
+            'contexto_estudiante_id' => $ctx['alumno']->id,
+            'es_circular' => 1,
+        ])->assertRedirect();
+
+        $this->actingAs($ctx['representante'])->post(route('mensajes.store'), [
+            'asunto' => 'Consulta',
+            'cuerpo_contenido' => 'Sin circular',
+            'destinatario_id' => $ctx['docente']->id,
+            'contexto_estudiante_id' => $ctx['alumno']->id,
+            'es_circular' => 1,
+        ])->assertRedirect();
+
+        $this->assertEquals(0, Mensaje::where('es_circular', true)->count());
+        Notification::assertNothingSent();
+    }
+
+    public function test_docente_no_puede_escribir_a_cursos_que_no_tiene_asignados(): void
+    {
+        $ctx = $this->crearCtx();
+        $matricula = Matricula::factory()->create([
+            'curso_id' => Curso::factory()->create()->id,
+            'paralelo_id' => Paralelo::factory()->create()->id,
+            'periodo_id' => PeriodoLectivo::factory()->create(['activo' => true])->id,
+        ]);
+        $otroAlumno = $matricula->alumno;
+        $otroEstudiante = User::factory()->estudiante()->create();
+        $otroRepresentante = User::factory()->representante()->create();
+        $otroAlumno->update([
+            'user_id' => $otroEstudiante->id,
+            'representante_user_id' => $otroRepresentante->id,
+        ]);
+
+        foreach ([$otroEstudiante->id, $otroRepresentante->id] as $destino) {
+            $this->actingAs($ctx['docente'])->post(route('mensajes.store'), [
+                'asunto' => 'Fuera de mi curso',
+                'cuerpo_contenido' => 'No debería enviarse.',
+                'destinatario_id' => $destino,
+            ])->assertForbidden();
+        }
+
+        $this->assertDatabaseCount('mensajes', 0);
+    }
+
+    public function test_representante_solo_escribe_a_docentes_de_las_materias_de_sus_hijos(): void
+    {
+        $ctx = $this->crearCtx();
+        $otroDocente = User::factory()->docente()->create();
+        $inspeccion = User::factory()->create(['rol' => 'INSPECCION']);
+
+        foreach ([$otroDocente->id, $inspeccion->id] as $destino) {
+            $this->actingAs($ctx['representante'])->post(route('mensajes.store'), [
+                'asunto' => 'Destino no permitido',
+                'cuerpo_contenido' => 'No debería enviarse.',
+                'destinatario_id' => $destino,
+                'contexto_estudiante_id' => $ctx['alumno']->id,
+            ])->assertForbidden();
+        }
+
+        $this->assertDatabaseCount('mensajes', 0);
+    }
+
+    public function test_autoridades_pueden_enviar_circulares_masivas_a_todos_los_cursos(): void
+    {
+        Notification::fake();
+        $this->crearCtx();
+        $cursoId = Matricula::first()->curso_id;
+
+        $autoridades = [
+            User::factory()->rectora()->create(),
+            User::factory()->vicerrectora()->create(),
+            User::factory()->secretaria()->create(),
+            User::factory()->create(['rol' => 'INSPECCION']),
+        ];
+
+        foreach ($autoridades as $autoridad) {
+            $this->actingAs($autoridad)->post(route('mensajes.store'), [
+                'asunto' => 'Circular de curso',
+                'cuerpo_contenido' => 'Aviso a todo el curso.',
+                'alcance' => 'curso',
+                'curso_id' => $cursoId,
+                'es_circular' => 1,
+            ])->assertRedirect();
+        }
+
+        // Rectorado y Vicerrectorado envían solo al representante (1 cada uno);
+        // Secretaría e Inspección envían al estudiante y a su representante (2 cada una).
+        $this->assertEquals(6, Mensaje::where('es_circular', true)->count());
+        Notification::assertSentTimes(CircularRecibida::class, 6);
+    }
+
+    public function test_difusion_masiva_de_directivos_llega_solo_a_representantes(): void
+    {
+        $ctx = $this->crearCtx();
+        $rectora = User::factory()->rectora()->create();
+        $cursoId = Matricula::first()->curso_id;
+
+        $this->actingAs($rectora)->post(route('mensajes.store'), [
+            'asunto' => 'Circular a representantes',
+            'cuerpo_contenido' => 'Convocatoria.',
+            'alcance' => 'curso',
+            'curso_id' => $cursoId,
+        ])->assertRedirect();
+
+        $this->assertEquals(1, Mensaje::where('emisor_id', $rectora->id)->count());
+        $this->assertDatabaseHas('mensajes', [
+            'emisor_id' => $rectora->id,
+            'destinatario_id' => $ctx['representante']->id,
+        ]);
+        $this->assertDatabaseMissing('mensajes', [
+            'emisor_id' => $rectora->id,
+            'destinatario_id' => $ctx['estudiante']->id,
+        ]);
     }
 }

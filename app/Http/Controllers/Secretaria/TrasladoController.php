@@ -371,7 +371,7 @@ class TrasladoController extends Controller
         $subidos = $this->checklist->clavesSubidas($expediente);
         $faltantes = $this->checklist->faltantes($expediente);
         $periodoVigente = $this->checklist->periodoVigente();
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
 
         $notasActuales = collect();
         if ($expediente->matricula_id) {
@@ -852,7 +852,7 @@ class TrasladoController extends Controller
             'notasParciales',
         ]);
 
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
         $sistema = app(ConfiguracionNotas::class)->sistema();
         $calculo = app(CalculoNotas::class);
 

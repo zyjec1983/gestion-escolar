@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\MensajeCollection;
 use App\Models\Alumno;
 use App\Models\Mensaje;
+use App\Models\User;
+use App\Services\Mensajes\ValidadorDestinatario;
 use Illuminate\Http\Request;
 
 class MensajeController extends Controller
 {
+    public function __construct(private readonly ValidadorDestinatario $validadorDestinatario) {}
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -60,6 +64,19 @@ class MensajeController extends Controller
 
             $validated['destinatario_id'] = $destinatario->id;
             $validated['contexto_estudiante_id'] = $alumno->id;
+        } elseif ($user->rol === 'DOCENTE') {
+            $validated['contexto_estudiante_id'] = $this->validadorDestinatario
+                ->contextoParaDocente($user, $validated);
+        } elseif ($user->rol === 'REPRESENTANTE') {
+            $validated['contexto_estudiante_id'] = $this->validadorDestinatario
+                ->contextoParaRepresentante($user, $validated);
+        } elseif ($user->rol === 'ESTUDIANTE') {
+            $destinatario = User::find($validated['destinatario_id']);
+
+            if (! $destinatario || $destinatario->rol !== 'DOCENTE'
+                || ! $this->validadorDestinatario->docentesDeEstudiante($user)->contains($destinatario->id)) {
+                abort(403, 'Solo puedes enviar mensajes a tus docentes.');
+            }
         }
 
         $mensaje = Mensaje::create([

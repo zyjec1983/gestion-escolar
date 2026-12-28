@@ -26,7 +26,7 @@ class ConfiguracionNotas
 
     public function sistema(): string
     {
-        return Institucion::first()?->sistema_evaluacion ?? 'quimestre';
+        return Institucion::actual()?->sistema_evaluacion ?? 'quimestre';
     }
 
     /**

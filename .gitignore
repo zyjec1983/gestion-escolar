@@ -16,6 +16,9 @@
 /public/build
 /public/hot
 /public/storage
+# Generados por los seeders con credenciales de prueba (usuarios.txt es muy grande).
+/usuarios.txt
+/USUARIOS_PRUEBA.txt
 /storage/*.key
 /storage/pail
 /vendor

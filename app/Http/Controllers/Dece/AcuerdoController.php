@@ -220,7 +220,7 @@ class AcuerdoController extends Controller
 
         $pdf = Pdf::loadView('dece.pdf.acta-acuerdo', [
             'acuerdo' => $acuerdo,
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
             'fechaEmision' => now(),
         ])->setPaper('a4', 'portrait');
 

@@ -3,9 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Institucion;
+use App\Models\SiteContent;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
 use App\Services\Sms\WebhookSmsSender;
+use App\Services\WhatsApp\LogWhatsAppSender;
+use App\Services\WhatsApp\WebhookWhatsAppSender;
+use App\Services\WhatsApp\WhatsAppSender;
+use App\Support\ConfiguracionNotificaciones;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -28,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
                 default => new LogSmsSender,
             };
         });
+
+        // Canal WhatsApp: usa el webhook configurado en Configuración →
+        // Notificaciones y, mientras no exista, registra el mensaje en el log.
+        $this->app->singleton(WhatsAppSender::class, function () {
+            return ConfiguracionNotificaciones::datos()['notif_whatsapp_webhook'] !== ''
+                ? new WebhookWhatsAppSender
+                : new LogWhatsAppSender;
+        });
     }
 
     public function boot(): void
@@ -38,9 +51,16 @@ class AppServiceProvider extends ServiceProvider
         // resources/views/vendor/pagination/bootstrap-5.blade.php.
         Paginator::useBootstrapFive();
 
+        // El mapa estático de contenidos no debe sobrevivir entre peticiones
+        // (en pruebas comparten proceso); la caché persistente sí se conserva.
+        SiteContent::reiniciarCacheMemoria();
+
         static::configurarLimiteDeIntentosDeLogin();
         static::aplicarZonaHorariaDelCentro();
         static::compartirInstitucion();
+        // Aplica el SMTP guardado en Configuración para que las notificaciones
+        // salgan por el servidor elegido sin editar el .env.
+        ConfiguracionNotificaciones::aplicarCorreo();
     }
 
     /**
@@ -74,7 +94,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Comparte nombre, subtítulo y logo con todas las vistas.
      *
-     * Qué hace: evita repetir `Institucion::first()` en cada controlador y
+     * Qué hace: evita repetir `Institucion::actual()` en cada controlador y
      * permite que layouts, login, inicio y favicon usen los datos del admin.
      * Conecta con: layouts/app, layouts/public, auth/login y welcome.
      * Ruta: POST /admin/configuracion/institucion.
@@ -82,7 +102,7 @@ class AppServiceProvider extends ServiceProvider
     private static function compartirInstitucion(): void
     {
         try {
-            View::share('institucion', Institucion::first());
+            View::share('institucion', Institucion::actual());
         } catch (Throwable) {
             // La tabla aún no existe (por ejemplo durante `artisan migrate`).
             View::share('institucion', null);
@@ -103,7 +123,7 @@ class AppServiceProvider extends ServiceProvider
         $zona = null;
 
         try {
-            $zona = Institucion::first()?->zona_horaria;
+            $zona = Institucion::actual()?->zona_horaria;
         } catch (Throwable) {
             // La tabla aún no existe (instalación nueva, artisan migrate...).
             $zona = null;

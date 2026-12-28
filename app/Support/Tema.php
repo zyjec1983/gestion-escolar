@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Ajuste;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -30,6 +31,9 @@ class Tema
 
     /** Clave en `ajustes` para el tamaño de fuente en puntos (pt). */
     public const AJUSTE_FUENTE = 'tema_fuente_pt';
+
+    /** Clave de caché de la apariencia vigente. */
+    public const CACHE_KEY = 'tema.actual';
 
     /** Paleta institucional por defecto: azul Microsoft Word. */
     public const TEMA_POR_DEFECTO = 'word';
@@ -157,8 +161,19 @@ class Tema
      */
     public static function actual(): array
     {
+        try {
+            $guardado = Cache::get(self::CACHE_KEY);
+
+            if (is_array($guardado)) {
+                return $guardado;
+            }
+        } catch (Throwable) {
+            // Sin caché disponible se consulta la base directamente.
+        }
+
         $clave = self::TEMA_POR_DEFECTO;
         $fuente = self::FUENTE_POR_DEFECTO;
+        $disponible = false;
 
         try {
             $valores = Ajuste::query()
@@ -167,6 +182,7 @@ class Tema
 
             $clave = (string) ($valores[self::AJUSTE_TEMA] ?? self::TEMA_POR_DEFECTO);
             $fuente = (string) ($valores[self::AJUSTE_FUENTE] ?? self::FUENTE_POR_DEFECTO);
+            $disponible = true;
         } catch (Throwable) {
             // La tabla todavía no existe: se usa la apariencia institucional.
         }
@@ -179,16 +195,39 @@ class Tema
             $fuente = self::FUENTE_POR_DEFECTO;
         }
 
-        return ['clave' => $clave] + self::paletas()[$clave] + ['fuente_pt' => $fuente];
+        $resultado = ['clave' => $clave] + self::paletas()[$clave] + ['fuente_pt' => $fuente];
+
+        if ($disponible) {
+            try {
+                Cache::forever(self::CACHE_KEY, $resultado);
+            } catch (Throwable) {
+                // La caché no está disponible; se sigue usando la consulta.
+            }
+        }
+
+        return $resultado;
     }
 
     /**
      * Guarda la paleta y el tamaño de fuente elegidos por el administrador.
-     * Se usa `updateOrCreate` para no duplicar claves en `ajustes`.
+     * Se usa `updateOrCreate` para no duplicar claves en `ajustes` y se
+     * invalida la caché para que el cambio se vea en la siguiente petición.
      */
     public static function guardar(string $clave, string $fuentePt): void
     {
         Ajuste::guardar(self::AJUSTE_TEMA, $clave);
         Ajuste::guardar(self::AJUSTE_FUENTE, $fuentePt);
+
+        self::olvidarCache();
+    }
+
+    /** Borra la apariencia cacheada. */
+    public static function olvidarCache(): void
+    {
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable) {
+            // Sin caché disponible no hay nada que invalidar.
+        }
     }
 }

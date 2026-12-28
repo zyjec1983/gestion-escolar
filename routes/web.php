@@ -55,7 +55,15 @@ use App\Http\Controllers\RepresentanteController;
 use App\Http\Controllers\Secretaria\ActualizacionDatosController;
 use App\Http\Controllers\Secretaria\NotaExtraordinariaController;
 use App\Http\Controllers\Secretaria\TrasladoController;
+use App\Http\Controllers\StoragePublicController;
 use Illuminate\Support\Facades\Route;
+
+// Respaldo de /storage cuando no se puede crear el enlace público (Windows,
+// copias de la carpeta, etc.). Si el enlace existe, el servidor web sirve el
+// archivo antes de llegar a Laravel.
+Route::get('/storage/{path}', [StoragePublicController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.public');
 
 Route::get('/', [PortalController::class, 'index'])->name('welcome');
 
@@ -265,11 +273,14 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
     Route::get('/configuracion/carrusel', [ConfiguracionController::class, 'carrusel'])->name('configuracion.carrusel');
     Route::get('/configuracion/carrusel-login', [ConfiguracionController::class, 'carruselLogin'])->name('configuracion.carrusel-login');
     Route::get('/configuracion/apariencia', [ConfiguracionController::class, 'apariencia'])->name('configuracion.apariencia');
+    Route::get('/configuracion/notificaciones', [ConfiguracionController::class, 'notificaciones'])->name('configuracion.notificaciones');
     Route::post('/configuracion/institucion', [ConfiguracionController::class, 'updateInstitucion'])->name('configuracion.institucion.update');
     Route::post('/configuracion/sistema_evaluacion', [ConfiguracionController::class, 'updateSistemaEvaluacion'])->name('configuracion.sistema-evaluacion');
     Route::post('/configuracion/zona_horaria', [ConfiguracionController::class, 'updateZonaHoraria'])->name('configuracion.zona-horaria');
     // Apariencia global: 10 paletas del aside y tamaño de fuente tipo Word.
     Route::post('/configuracion/apariencia', [ConfiguracionController::class, 'updateApariencia'])->name('configuracion.apariencia');
+    // Notificaciones: SMTP y WhatsApp institucional.
+    Route::post('/configuracion/notificaciones', [ConfiguracionController::class, 'updateNotificaciones'])->name('configuracion.notificaciones.update');
 });
 
 // Circulares: Administración, Rectorado, Vicerrectorado y Secretaría pueden

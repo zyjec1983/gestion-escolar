@@ -17,7 +17,7 @@ class PreRegistroController extends Controller
 {
     public function create()
     {
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
         if (!$institucion?->pre_registro_activo) {
             return view('pre-registro.cerrado');
         }
@@ -32,7 +32,7 @@ class PreRegistroController extends Controller
 
     public function store(Request $request)
     {
-        $institucion = Institucion::first();
+        $institucion = Institucion::actual();
         if (!$institucion?->pre_registro_activo) {
             return redirect()->route('pre-registro.create')
                 ->with('error', 'Las inscripciones están cerradas en este momento.');

@@ -56,7 +56,8 @@
               educativa y Servicios y descargas (chevron con Útiles escolares y
               Descargas). Cada sección es una vista independiente, sin pestañas.
             - Apariencia: "Apariencia del sistema" con chevron para General,
-              Carrusel del portal, Carrusel del login y Apariencia.
+              Carrusel del portal, Carrusel del login, Apariencia y
+              Notificaciones (SMTP y WhatsApp).
             - Usuarios y seguridad: cuentas, roles y contraseñas.
             - Gestión académica: malla curricular (materias por año) y
               distributivo docente (asignación de materias y carga horaria).
@@ -91,8 +92,9 @@
             $enConfigCarrusel = request()->is('admin/configuracion/carrusel');
             $enConfigCarruselLogin = request()->is('admin/configuracion/carrusel-login*');
             $enConfigApariencia = request()->is('admin/configuracion/apariencia*');
+            $enConfigNotificaciones = request()->is('admin/configuracion/notificaciones*');
             $enAparienciaSistema = $enConfigGeneral || $enConfigCarrusel
-                || $enConfigCarruselLogin || $enConfigApariencia;
+                || $enConfigCarruselLogin || $enConfigApariencia || $enConfigNotificaciones;
 
             $registrosAcademicosActivos = request()->is('notas-extraordinarias*')
                 || request()->is('traslados*')
@@ -209,6 +211,12 @@
                         <a href="{{ route('admin.configuracion.apariencia') }}"
                            class="nav-link text-white small py-1 {{ $enConfigApariencia ? 'active' : '' }}">
                             <i class="bi bi-palette2 me-2"></i> Apariencia
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.configuracion.notificaciones') }}"
+                           class="nav-link text-white small py-1 {{ $enConfigNotificaciones ? 'active' : '' }}">
+                            <i class="bi bi-envelope-paper me-2"></i> Notificaciones
                         </a>
                     </li>
                 </ul>

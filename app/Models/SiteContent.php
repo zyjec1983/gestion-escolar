@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * Contenido editable del portal institucional.
@@ -17,6 +19,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class SiteContent extends Model
 {
+    /** Clave de caché del mapa completo de contenidos. */
+    public const CACHE_KEY = 'site_contents.mapa';
+
     protected $table = 'site_contents';
 
     protected $fillable = ['clave', 'valor', 'tipo', 'grupo', 'etiqueta', 'orden'];
@@ -24,8 +29,33 @@ class SiteContent extends Model
     /** Caché en memoria para no repetir consultas en la misma petición. */
     private static ?array $mapa = null;
 
+    /** Invalida la caché persistente cuando cambia cualquier contenido. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::limpiarCache());
+        static::deleted(fn () => self::limpiarCache());
+    }
+
     /** Limpia la caché cuando se guarda desde el panel. */
     public static function limpiarCache(): void
+    {
+        self::$mapa = null;
+
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable) {
+            // Sin caché disponible no hay nada que invalidar.
+        }
+    }
+
+    /**
+     * Reinicia solo la caché en memoria.
+     *
+     * Qué hace: se llama al arrancar la aplicación para que una nueva petición
+     * (o una prueba) no herede el mapa estático de la anterior. La caché
+     * persistente se conserva porque sigue siendo válida.
+     */
+    public static function reiniciarCacheMemoria(): void
     {
         self::$mapa = null;
     }
@@ -37,7 +67,30 @@ class SiteContent extends Model
             return self::$mapa;
         }
 
-        return self::$mapa = self::query()->pluck('valor', 'clave')->all();
+        try {
+            $guardado = Cache::get(self::CACHE_KEY);
+
+            if (is_array($guardado)) {
+                return self::$mapa = $guardado;
+            }
+        } catch (Throwable) {
+            // Sin caché disponible se consulta la base directamente.
+        }
+
+        try {
+            $mapa = self::query()->pluck('valor', 'clave')->all();
+
+            try {
+                Cache::forever(self::CACHE_KEY, $mapa);
+            } catch (Throwable) {
+                // La caché no está disponible; se sigue usando la consulta.
+            }
+
+            return self::$mapa = $mapa;
+        } catch (Throwable) {
+            // La tabla todavía no existe (instalación nueva).
+            return self::$mapa = [];
+        }
     }
 
     /** Valor de un campo, con respaldo en los valores por defecto. */

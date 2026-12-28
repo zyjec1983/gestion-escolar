@@ -207,7 +207,7 @@ class AtencionController extends Controller
 
         $pdf = Pdf::loadView('dece.pdf.ficha-atencion', [
             'atencion' => $atencion,
-            'institucion' => Institucion::first(),
+            'institucion' => Institucion::actual(),
             'fechaEmision' => now(),
         ])->setPaper('a4', 'portrait');
 

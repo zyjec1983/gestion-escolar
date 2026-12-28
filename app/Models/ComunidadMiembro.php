@@ -34,6 +34,9 @@ class ComunidadMiembro extends Model
     /** URL pública de la fotografía, si existe. */
     public function fotoUrl(): ?string
     {
-        return $this->foto_path ? Storage::url($this->foto_path) : null;
+        // Las fotos se guardan siempre en el disco `public`. Si se usa el disco
+        // por defecto (config/filesystems.php) puede apuntar al disco privado y
+        // generar una URL que el enlace simbólico `public/storage` no sirve.
+        return $this->foto_path ? Storage::disk('public')->url($this->foto_path) : null;
     }
 }
