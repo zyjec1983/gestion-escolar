@@ -15,9 +15,11 @@
                 @endif
             </small>
         </div>
+        @if(in_array(auth()->user()->rol, ['DECE', 'ADMIN', 'DOCENTE', 'INSPECCION'], true))
         <a href="{{ route('dece.derivaciones.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-1"></i>Nueva derivación
         </a>
+        @endif
     </div>
 
     @include('dece.partials.flash')

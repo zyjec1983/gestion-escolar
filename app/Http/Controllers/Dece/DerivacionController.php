@@ -40,7 +40,7 @@ class DerivacionController extends Controller
         $derivaciones = DeceDerivacion::with(['alumno', 'derivador'])
             ->buscar($this->textoBusqueda($filtros))
             ->when($filtros['alumno_id'] ?? null, fn ($query, int $id) => $query->where('alumno_id', $id))
-            ->when(! $this->puedeGestionar($request), fn ($query) => $query->where('derivado_por', $request->user()->id))
+            ->when(! $this->puedeVerTodas($request), fn ($query) => $query->where('derivado_por', $request->user()->id))
             ->when($filtros['tipo'] ?? null, fn ($query, string $tipo) => $query->where('tipo', $tipo))
             ->when($filtros['estado'] ?? null, fn ($query, string $estado) => $query->where('estado', $estado))
             ->orderByDesc('fecha_derivacion')
@@ -123,7 +123,7 @@ class DerivacionController extends Controller
 
     public function show(Request $request, DeceDerivacion $derivacion)
     {
-        if (! $this->puedeGestionar($request) && $derivacion->derivado_por !== $request->user()->id) {
+        if (! $this->puedeVerTodas($request) && $derivacion->derivado_por !== $request->user()->id) {
             abort(403, 'Solo puede consultar las derivaciones que usted registró.');
         }
 
@@ -150,7 +150,7 @@ class DerivacionController extends Controller
      */
     public function pdf(Request $request, DeceDerivacion $derivacion)
     {
-        if (! $this->puedeGestionar($request) && $derivacion->derivado_por !== $request->user()->id) {
+        if (! $this->puedeVerTodas($request) && $derivacion->derivado_por !== $request->user()->id) {
             abort(403, 'Solo puede imprimir las derivaciones que usted registró.');
         }
 

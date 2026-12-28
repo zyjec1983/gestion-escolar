@@ -515,16 +515,25 @@ Route::middleware(['auth', 'role:DECE'])
     });
 
 // Derivaciones internas: docentes e inspeccion pueden remitir un caso al DECE.
-Route::middleware(['auth', 'role:DECE,DOCENTE,INSPECCION'])
+// Rectorado y Vicerrectorado pueden consultarlas (solo lectura); la gestión
+// y respuesta institucional corresponde al DECE.
+Route::middleware(['auth', 'role:DECE,DOCENTE,INSPECCION,RECTORA,VICERRECTORA'])
     ->prefix('dece')->name('dece.')->group(function () {
         Route::get('/derivaciones', [DeceDerivacionController::class, 'index'])->name('derivaciones.index');
-        Route::get('/derivaciones/crear', [DeceDerivacionController::class, 'create'])->name('derivaciones.create');
-        Route::post('/derivaciones', [DeceDerivacionController::class, 'store'])->name('derivaciones.store');
-        Route::get('/derivaciones/{derivacion}', [DeceDerivacionController::class, 'show'])->name('derivaciones.show');
-        Route::get('/derivaciones/{derivacion}/pdf', [DeceDerivacionController::class, 'pdf'])->name('derivaciones.pdf');
+        Route::get('/derivaciones/{derivacion}', [DeceDerivacionController::class, 'show'])
+            ->whereNumber('derivacion')->name('derivaciones.show');
+        Route::get('/derivaciones/{derivacion}/pdf', [DeceDerivacionController::class, 'pdf'])
+            ->whereNumber('derivacion')->name('derivaciones.pdf');
     });
 
-Route::get('/debug-data', function () {
+Route::middleware(['auth', 'role:DECE,DOCENTE,INSPECCION'])
+    ->prefix('dece')->name('dece.')->group(function () {
+        Route::get('/derivaciones/crear', [DeceDerivacionController::class, 'create'])->name('derivaciones.create');
+        Route::post('/derivaciones', [DeceDerivacionController::class, 'store'])->name('derivaciones.store');
+    });
+
+// Ruta de diagnóstico: solo ADMIN autenticado.
+Route::middleware(['auth', 'role:ADMIN'])->get('/debug-data', function () {
     $dashboard = app(ApiDashboardController::class)->index(request());
 
     return $dashboard->toArray(request());
