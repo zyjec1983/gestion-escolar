@@ -1,7 +1,7 @@
 {{--
     Plantilla base del portal institucional público.
 
-    Qué hace: concentra el <head>, los estilos del template franciscano, la
+    Qué hace: concentra el <head>, los estilos del template institucional, la
     barra superior, el navbar, el pie y los scripts. Cada pestaña del portal
     (inicio, historia, comunidad, útiles, descargas y circulares) tiene su
     propia vista que extiende este layout y solo aporta su contenido.
@@ -37,12 +37,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --franciscan-navy: #0f2942;
-            --franciscan-navy-light: #163a5f;
-            --franciscan-gold: #d97706;
-            --franciscan-amber: #f59e0b;
-            --franciscan-cream: #faf8f5;
-            --franciscan-slate: #f1f5f9;
+            --tema-navy: #0f2942;
+            --tema-navy-light: #163a5f;
+            --tema-gold: #d97706;
+            --tema-amber: #f59e0b;
+            --tema-cream: #faf8f5;
+            --tema-slate: #f1f5f9;
             --text-dark: #1e293b;
         }
         html { scroll-behavior: smooth; }
@@ -55,57 +55,57 @@
         h1, h2, h3, h4, h5, h6, .font-heading {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
-        .bg-navy { background-color: var(--franciscan-navy) !important; }
-        .bg-navy-light { background-color: var(--franciscan-navy-light) !important; }
-        .bg-cream { background-color: var(--franciscan-cream) !important; }
-        .text-navy { color: var(--franciscan-navy) !important; }
-        .text-gold { color: var(--franciscan-gold) !important; }
-        .border-gold { border-color: var(--franciscan-gold) !important; }
+        .bg-navy { background-color: var(--tema-navy) !important; }
+        .bg-navy-light { background-color: var(--tema-navy-light) !important; }
+        .bg-cream { background-color: var(--tema-cream) !important; }
+        .text-navy { color: var(--tema-navy) !important; }
+        .text-gold { color: var(--tema-gold) !important; }
+        .border-gold { border-color: var(--tema-gold) !important; }
 
         .btn-gold {
-            background: linear-gradient(135deg, var(--franciscan-gold) 0%, var(--franciscan-amber) 100%);
+            background: linear-gradient(135deg, var(--tema-gold) 0%, var(--tema-amber) 100%);
             border: none;
             color: #fff;
             font-weight: 600;
             transition: all 0.25s ease;
         }
         .btn-gold:hover {
-            background: linear-gradient(135deg, #b45309 0%, var(--franciscan-gold) 100%);
+            background: linear-gradient(135deg, #b45309 0%, var(--tema-gold) 100%);
             color: #fff;
             transform: translateY(-1px);
             box-shadow: 0 8px 20px rgba(217, 119, 6, 0.3);
         }
         .btn-navy {
-            background-color: var(--franciscan-navy);
-            border-color: var(--franciscan-navy);
+            background-color: var(--tema-navy);
+            border-color: var(--tema-navy);
             color: #fff;
             font-weight: 600;
             transition: all 0.25s ease;
         }
         .btn-navy:hover {
-            background-color: var(--franciscan-navy-light);
-            border-color: var(--franciscan-navy-light);
+            background-color: var(--tema-navy-light);
+            border-color: var(--tema-navy-light);
             color: #fff;
             transform: translateY(-1px);
         }
 
-        .navbar-franciscan {
+        .navbar-institucional {
             background-color: rgba(255, 255, 255, 0.97);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(15, 41, 66, 0.08);
             transition: all 0.3s ease;
         }
-        .navbar-franciscan .nav-link {
-            color: var(--franciscan-navy);
+        .navbar-institucional .nav-link {
+            color: var(--tema-navy);
             font-weight: 600;
             font-size: 0.94rem;
             padding: 0.65rem 1rem !important;
             border-radius: 0.5rem;
             transition: all 0.2s ease;
         }
-        .navbar-franciscan .nav-link:hover,
-        .navbar-franciscan .nav-link.active {
-            color: var(--franciscan-gold);
+        .navbar-institucional .nav-link:hover,
+        .navbar-institucional .nav-link.active {
+            color: var(--tema-gold);
             background-color: rgba(217, 119, 6, 0.07);
         }
         .dropdown-menu {
@@ -123,7 +123,7 @@
         }
         .dropdown-item:hover, .dropdown-item.active {
             background-color: rgba(15, 41, 66, 0.06);
-            color: var(--franciscan-navy);
+            color: var(--tema-navy);
             font-weight: 600;
         }
 
@@ -173,7 +173,7 @@
             width: 18px;
             height: 18px;
             border-radius: 50%;
-            background-color: var(--franciscan-gold);
+            background-color: var(--tema-gold);
             border: 4px solid #fff;
             box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
         }
@@ -186,14 +186,14 @@
             box-shadow: 0 8px 18px rgba(15, 41, 66, 0.18);
         }
         .nav-pills .nav-link {
-            color: var(--franciscan-navy);
+            color: var(--tema-navy);
             font-weight: 600;
             border: 1px solid #e2e8f0;
             background: #fff;
         }
         .nav-pills .nav-link.active {
-            background-color: var(--franciscan-navy);
-            border-color: var(--franciscan-navy);
+            background-color: var(--tema-navy);
+            border-color: var(--tema-navy);
             color: #fff;
         }
         .descarga-card {
@@ -206,7 +206,7 @@
             box-shadow: 0 15px 30px rgba(15, 41, 66, 0.10);
         }
         .section-kicker {
-            color: var(--franciscan-gold);
+            color: var(--tema-gold);
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .08em;
@@ -223,7 +223,7 @@
     <div class="bg-navy text-white py-2 small d-none d-md-block border-bottom border-white border-opacity-10">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-3">
-                <span><i class="bi bi-peace text-warning me-1"></i> {{ $texto('institucion.lema_franciscano') }}</span>
+                <span><i class="bi bi-mortarboard text-warning me-1"></i> {{ $texto('institucion.lema') }}</span>
                 <span class="text-white-50">|</span>
                 <span><i class="bi bi-geo-alt text-warning me-1"></i> {{ $texto('institucion.ciudad') }}</span>
             </div>
@@ -235,7 +235,7 @@
     </div>
 
     {{-- Navbar institucional: cada enlace lleva a su propia vista. --}}
-    <nav class="navbar navbar-expand-lg navbar-franciscan sticky-top py-2">
+    <nav class="navbar navbar-expand-lg navbar-institucional sticky-top py-2">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ route('welcome') }}">
                 @if($logoUrl)
@@ -341,7 +341,7 @@
                         @else
                         <div class="rounded-3 bg-warning text-dark d-flex align-items-center justify-content-center fw-bold"
                              style="width:38px;height:38px;">
-                            <i class="bi bi-peace-fill fs-5"></i>
+                            <i class="bi bi-mortarboard-fill fs-5"></i>
                         </div>
                         @endif
                         <h5 class="fw-bold mb-0">{{ $nombreInstitucion }}</h5>

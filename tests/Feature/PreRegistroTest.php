@@ -79,7 +79,7 @@ class PreRegistroTest extends TestCase
             ->assertSee('UNIDAD EDUCATIVA DE PRUEBA')
             ->assertSee('SOLICITUD DE PRUEBA')
             // El pre-registro comparte el navbar del portal institucional.
-            ->assertSee('navbar-franciscan', false)
+            ->assertSee('navbar-institucional', false)
             ->assertSee('Comunidad educativa');
     }
 

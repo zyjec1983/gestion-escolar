@@ -76,7 +76,7 @@
                         <label for="etiqueta" class="form-label">Etiqueta (insignia sobre el título)</label>
                         <input type="text" name="etiqueta" id="etiqueta" class="form-control @error('etiqueta') is-invalid @enderror"
                             value="{{ old('etiqueta', $slide->etiqueta ?? '') }}" maxlength="120"
-                            placeholder="Ej. Carisma Franciscano">
+                            placeholder="Ej. Excelencia académica">
                         @error('etiqueta')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-4">

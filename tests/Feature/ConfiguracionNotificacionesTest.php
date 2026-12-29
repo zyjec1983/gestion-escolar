@@ -221,7 +221,7 @@ class ConfiguracionNotificacionesTest extends TestCase
             ->get(route('admin.sitio.index'))
             ->assertOk()
             ->assertSee('Lema institucional')
-            ->assertDontSee('Lema franciscano');
+            ->assertDontSee('Valores franciscanos');
     }
 
     public function test_la_institucion_y_el_tema_se_cachean_y_se_invalidan(): void
@@ -245,13 +245,13 @@ class ConfiguracionNotificacionesTest extends TestCase
 
     public function test_el_contenido_del_portal_se_invalida_al_guardar(): void
     {
-        SiteContent::guardar('institucion.lema_franciscano', 'Lema uno');
+        SiteContent::guardar('institucion.lema', 'Lema uno');
 
-        $this->assertSame('Lema uno', SiteContent::valor('institucion.lema_franciscano'));
+        $this->assertSame('Lema uno', SiteContent::valor('institucion.lema'));
 
-        SiteContent::guardar('institucion.lema_franciscano', 'Lema dos');
+        SiteContent::guardar('institucion.lema', 'Lema dos');
 
-        $this->assertSame('Lema dos', SiteContent::valor('institucion.lema_franciscano'));
+        $this->assertSame('Lema dos', SiteContent::valor('institucion.lema'));
     }
 
     public function test_solo_el_admin_accede_a_la_configuracion_de_notificaciones(): void

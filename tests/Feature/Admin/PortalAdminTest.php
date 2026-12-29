@@ -125,7 +125,7 @@ class PortalAdminTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('admin.sitio.contenido', 'institucion'), [
             'campos' => [
-                'institucion.nombre_corto' => 'Colegio Franciscano',
+                'institucion.nombre_corto' => 'Colegio San Martín',
                 'institucion.mision' => 'Misión actualizada desde el panel.',
             ],
         ]);
@@ -135,7 +135,7 @@ class PortalAdminTest extends TestCase
 
         $this->assertDatabaseHas('site_contents', [
             'clave' => 'institucion.nombre_corto',
-            'valor' => 'Colegio Franciscano',
+            'valor' => 'Colegio San Martín',
         ]);
         $this->assertDatabaseHas('site_contents', [
             'clave' => 'institucion.mision',
@@ -190,7 +190,7 @@ class PortalAdminTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.sitio.historia.store'), [
             'anio' => '1950',
-            'titulo' => 'Llegada de las hermanas',
+            'titulo' => 'Fundación de la institución',
             'descripcion' => 'Inicio de la obra educativa.',
         ])->assertRedirect(route('admin.sitio.historia'));
 
@@ -214,7 +214,7 @@ class PortalAdminTest extends TestCase
             'archivo' => UploadedFile::fake()->create('convivencia.pdf', 200, 'application/pdf'),
         ])->assertRedirect(route('admin.sitio.descargas'));
 
-        $this->assertDatabaseHas('historia_hitos', ['titulo' => 'Llegada de las hermanas']);
+        $this->assertDatabaseHas('historia_hitos', ['titulo' => 'Fundación de la institución']);
         $this->assertDatabaseHas('utiles_items', ['nombre' => 'Calculadora científica']);
         $documento = DescargaDocumento::firstOrFail();
         $this->assertSame('Código de convivencia', $documento->titulo);

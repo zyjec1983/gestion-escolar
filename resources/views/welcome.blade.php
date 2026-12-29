@@ -115,7 +115,7 @@
                             @endif
                             <small class="fw-semibold text-warning">{{ $texto('institucion.periodo_lectivo') }}</small>
                         </div>
-                        <h4 class="fw-bold mb-0">¿Deseas formar parte de nuestra Familia Franciscana?</h4>
+                        <h4 class="fw-bold mb-0">¿Deseas formar parte de nuestra comunidad educativa?</h4>
                     </div>
                     <div class="col-lg-4 text-center text-lg-end">
                         @if($institucion?->pre_registro_activo)
@@ -137,7 +137,7 @@
             <div class="container py-3">
                 <div class="text-center mx-auto mb-5" style="max-width: 720px;">
                     <span class="section-kicker">Identidad Institucional</span>
-                    <h2 class="fw-bold text-navy display-6 mt-1">Horizonte Pedagógico y Pastoral</h2>
+                    <h2 class="fw-bold text-navy display-6 mt-1">Misión, Visión y Valores</h2>
                     <div class="mx-auto mt-2 bg-warning rounded-pill" style="width:70px;height:4px;"></div>
                 </div>
 
@@ -164,7 +164,7 @@
                         <div class="card border-0 shadow-sm h-100 p-4 card-hover border-top border-4 border-navy">
                             <div class="card-body d-flex flex-column">
                                 <div class="icon-box bg-navy text-warning mb-4"><i class="bi bi-heart-fill"></i></div>
-                                <h4 class="fw-bold text-navy mb-3">Valores Franciscanos</h4>
+                                <h4 class="fw-bold text-navy mb-3">Valores</h4>
                                 <p class="text-muted mb-3 lh-lg" style="font-size:.94rem;">{{ $texto('institucion.valores') }}</p>
                             </div>
                         </div>
@@ -184,7 +184,7 @@
 
                 <div class="row g-4">
                     @foreach([
-                        ['ruta' => 'portal.historia', 'icono' => 'bi-book-half', 'titulo' => 'Nuestra historia', 'desc' => 'Raíces franciscanas, lema fundacional e hitos históricos.'],
+                        ['ruta' => 'portal.historia', 'icono' => 'bi-book-half', 'titulo' => 'Nuestra historia', 'desc' => 'Trayectoria institucional, lema y hitos históricos.'],
                         ['ruta' => 'portal.comunidad', 'icono' => 'bi-people-fill', 'titulo' => 'Comunidad educativa', 'desc' => 'Autoridades, docentes y personal agrupados por área.'],
                         ['ruta' => 'portal.utiles', 'icono' => 'bi-backpack2', 'titulo' => 'Lista de útiles', 'desc' => 'Materiales por nivel: inicial, básica media y superior.'],
                         ['ruta' => 'portal.descargas', 'icono' => 'bi-cloud-arrow-down-fill', 'titulo' => 'Centro de descargas', 'desc' => 'Horarios, uniformes, convivencia y documentos oficiales.'],

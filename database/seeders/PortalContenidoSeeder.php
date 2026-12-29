@@ -14,9 +14,10 @@ use Illuminate\Database\Seeder;
 /**
  * Contenido inicial del portal institucional.
  *
- * Qué hace: carga los textos, hitos, integrantes, útiles y documentos que
- * trae el template franciscano. Usa updateOrCreate para poder ejecutarse
- * varias veces sin duplicar información.
+ * Qué hace: carga los textos, hitos, integrantes, útiles y documentos de
+ * ejemplo de la plantilla institucional configurable (neutra para cualquier
+ * escuela o colegio). Usa updateOrCreate para poder ejecutarse varias veces
+ * sin duplicar información.
  * Conecta con: App\Support\PortalContenido y los modelos del portal.
  */
 class PortalContenidoSeeder extends Seeder
@@ -46,9 +47,9 @@ class PortalContenidoSeeder extends Seeder
     private function hitos(): void
     {
         $hitos = [
-            ['anio' => '1893', 'titulo' => 'Fundación de la Congregación', 'descripcion' => 'La Beata Madre Caridad Brader funda en Túquerres (Colombia) la Congregación de Hermanas Franciscanas de María Inmaculada dedicada a la educación cristiana.'],
-            ['anio' => 'Expansión en Ecuador', 'titulo' => 'Presencia Educativa Franciscana', 'descripcion' => 'Apertura de obras educativas en territorio ecuatoriano, brindando formación integral de calidad a niñas, niños y jóvenes.'],
-            ['anio' => 'Actualidad', 'titulo' => 'Innovación Digital y Excelencia', 'descripcion' => 'Integración de plataformas tecnológicas modernas, bachillerato de alto rendimiento y pastoral juvenil comprometida con la sociedad contemporánea.'],
+            ['anio' => 'Fundación', 'titulo' => 'Nuestros orígenes', 'descripcion' => 'Nace la institución con el compromiso de brindar educación integral, formación en valores y servicio a la comunidad.'],
+            ['anio' => 'Crecimiento', 'titulo' => 'Consolidación académica', 'descripcion' => 'Ampliación de la oferta educativa, fortalecimiento del personal docente y consolidación de una cultura de excelencia.'],
+            ['anio' => 'Actualidad', 'titulo' => 'Innovación y proyección', 'descripcion' => 'Integración de plataformas tecnológicas modernas, bachillerato de alto rendimiento y proyectos comprometidos con la sociedad contemporánea.'],
         ];
 
         foreach ($hitos as $i => $hito) {
@@ -62,11 +63,11 @@ class PortalContenidoSeeder extends Seeder
     private function comunidad(): void
     {
         $miembros = [
-            ['cargo' => 'Rectorado', 'nombre' => 'Hna. María Elena Villacís, fmi', 'responsabilidad' => 'Dirección general, animación carismática y gestión estratégica institucional.', 'area' => 'Equipo directivo'],
+            ['cargo' => 'Rectorado', 'nombre' => 'Mg. María Elena Villacís', 'responsabilidad' => 'Dirección general y gestión estratégica institucional.', 'area' => 'Equipo directivo'],
             ['cargo' => 'Vicerrectorado Académico', 'nombre' => 'MSc. Carlos Andrés Mendoza', 'responsabilidad' => 'Coordinación curricular, innovación pedagógica y evaluación de la calidad educativa.', 'area' => 'Equipo directivo'],
-            ['cargo' => 'Pastoral Educativa', 'nombre' => 'Hna. Lucía Fernanda Paredes, fmi', 'responsabilidad' => 'Formación espiritual, catequesis sacramental, infancia y juventud misionera franciscana.', 'area' => 'Pastoral'],
+            ['cargo' => 'Bienestar Estudiantil', 'nombre' => 'Lic. Lucía Fernanda Paredes', 'responsabilidad' => 'Formación en valores, convivencia escolar y acompañamiento a estudiantes y familias.', 'area' => 'Bienestar estudiantil'],
             ['cargo' => 'Departamento DECE', 'nombre' => 'Psic. Valeria Torres & Equipo', 'responsabilidad' => 'Acompañamiento psicoemocional, orientación vocacional y cultura de paz y convivencia.', 'area' => 'Consejería estudiantil'],
-            ['cargo' => 'Consejo Estudiantil', 'nombre' => 'Liderazgo Juvenil Franciscano', 'responsabilidad' => 'Representación democrática de los estudiantes, proyectos culturales, deportivos y ecológicos.', 'area' => 'Organismos de participación'],
+            ['cargo' => 'Consejo Estudiantil', 'nombre' => 'Liderazgo Juvenil', 'responsabilidad' => 'Representación democrática de los estudiantes, proyectos culturales, deportivos y ecológicos.', 'area' => 'Organismos de participación'],
             ['cargo' => 'Comité de Padres de Familia', 'nombre' => 'Alianza Familia – Escuela', 'responsabilidad' => 'Participación activa de los representantes legales en la formación integral de sus hijos.', 'area' => 'Organismos de participación'],
         ];
 
@@ -94,7 +95,7 @@ class PortalContenidoSeeder extends Seeder
                 ['Caja de lápices de colores', '24 colores mina resistente', '1 caja', 'Estudios Sociales / Arte'],
                 ['Diccionario Escolar Ilustrado', 'Lengua Española actualizado', '1 unidad', 'Lengua y Literatura'],
                 ['Juego geométrico flexible', 'Regla 30cm, escuadras y graduador', '1 set', 'Matemática'],
-                ['Biblia Católica Latinoamericana', 'Edición juvenil / escolar', '1 unidad', 'Formación Cristiana'],
+                ['Atlas Escolar Ilustrado', 'Edición actualizada', '1 unidad', 'Formación Ética y Ciudadana'],
             ],
             'media' => [
                 ['Cuadernos universitarios 100 hojas', 'Cuadros grandes (cosidos)', '8 unidades', 'Tronco Común'],
@@ -147,8 +148,8 @@ class PortalContenidoSeeder extends Seeder
                 ['Horario Bachillerato General Unificado (1.º - 3.º BGU)', 'Actualizado: Mayo 2026', '485 KB', 'Jornada académica BGU, clubes de investigación y preparación preuniversitaria.'],
             ],
             'cronograma' => [
-                ['Cronograma Escolar Anual – Primer Trimestre', 'Actualizado: Abril 2026', '680 KB', 'Fechas de inicio de clases, evaluaciones parciales, fiestas franciscanas y juntas de curso.'],
-                ['Calendario Pastoral y Celebraciones Marianas', 'Actualizado: Abril 2026', '390 KB', 'Eucaristías institucionales, convivencias espirituales y semana de San Francisco de Asís.'],
+                ['Cronograma Escolar Anual – Primer Trimestre', 'Actualizado: Abril 2026', '680 KB', 'Fechas de inicio de clases, evaluaciones parciales, actos institucionales y juntas de curso.'],
+                ['Calendario de Actividades Escolares', 'Actualizado: Abril 2026', '390 KB', 'Fechas cívicas, culturales, deportivas y convivencias institucionales del período lectivo.'],
             ],
             'convivencia' => [
                 ['Código de Convivencia Institucional Armónica', 'Vigente 2026 - 2028', '1.4 MB', 'Acuerdos, compromisos, derechos y deberes de estudiantes, docentes y padres de familia.'],

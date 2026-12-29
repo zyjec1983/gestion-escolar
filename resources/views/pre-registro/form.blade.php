@@ -24,7 +24,9 @@
                     --}}
                     <div class="text-center mb-4">
                         <h5 class="fw-bold mb-1">{{ $texto('preregistro.cabecera_nombre') }}</h5>
+                        @if($texto('preregistro.cabecera_hermandad'))
                         <h6 class="text-muted mb-1">{{ $texto('preregistro.cabecera_hermandad') }}</h6>
+                        @endif
                         <small class="d-block mb-1">{{ $texto('preregistro.cabecera_direccion') }}</small>
                         <small class="d-block mb-1">
                             {{ $texto('preregistro.cabecera_telefono') }} &nbsp;|&nbsp;

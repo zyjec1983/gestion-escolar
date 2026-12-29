@@ -70,21 +70,19 @@ class PortalContenido
     public static function campos(): array
     {
         return [
-            // Identidad institucional.
+            // Identidad institucional: valores neutros, editables para cualquier
+            // escuela, colegio o unidad educativa (producto white-label).
             'institucion.nombre_corto' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Nombre corto', 'tipo' => 'texto',
-                'por_defecto' => 'U.E. Franciscana María Inmaculada',
+                'por_defecto' => 'Unidad Educativa',
             ],
             'institucion.eslogan' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Eslogan', 'tipo' => 'texto',
-                'por_defecto' => 'Fe, Ciencia, Fraternidad y Servicio',
+                'por_defecto' => 'Educación integral para el futuro',
             ],
-            // La clave conserva el nombre histórico para no perder el contenido
-            // ya guardado, pero la etiqueta es institucional: el sistema no es
-            // exclusivo de un colegio franciscano.
-            'institucion.lema_franciscano' => [
+            'institucion.lema' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Lema institucional', 'tipo' => 'texto',
-                'por_defecto' => 'Paz y Bien • Congregación de Hermanas Franciscanas de María Inmaculada',
+                'por_defecto' => 'Educación con valores, ciencia y servicio',
             ],
             'institucion.ciudad' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Ciudad / país', 'tipo' => 'texto',
@@ -92,15 +90,15 @@ class PortalContenido
             ],
             'institucion.telefono' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Teléfono', 'tipo' => 'texto',
-                'por_defecto' => '(04) 255-0190',
+                'por_defecto' => '(04) 000-0000',
             ],
             'institucion.correo' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Correo institucional', 'tipo' => 'texto',
-                'por_defecto' => 'secretaria@uefranciscana.edu.ec',
+                'por_defecto' => 'secretaria@institucion.edu.ec',
             ],
             'institucion.direccion' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Dirección', 'tipo' => 'texto',
-                'por_defecto' => 'Av. Principal y Calle Franciscana, Ecuador',
+                'por_defecto' => 'Av. Principal, Ecuador',
             ],
             'institucion.horario_atencion' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Horario de atención', 'tipo' => 'texto',
@@ -112,37 +110,37 @@ class PortalContenido
             ],
             'institucion.mision' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Misión', 'tipo' => 'largo',
-                'por_defecto' => 'Evangelizar educando con pedagogía franciscana y mariana, formando integralmente a niños y jóvenes en la fe, la ciencia, la fraternidad y el servicio solidario, a la luz del Evangelio y el carisma de la Beata Madre Caridad Brader, para construir una sociedad más justa, humana y comprometida con el cuidado de la Creación.',
+                'por_defecto' => 'Formar integralmente a niños, niñas y jóvenes mediante una educación de calidad, con pensamiento crítico, valores éticos y compromiso social, para construir una sociedad más justa y humana.',
             ],
             'institucion.vision' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Visión', 'tipo' => 'largo',
-                'por_defecto' => 'Ser una comunidad educativa católica franciscana referente por su excelencia académica, innovación pedagógica y testimonio evangélico; que forma líderes cristianos con pensamiento crítico, sensibilidad social y amor a María Inmaculada, capaces de transformar su entorno con alegría, paz y bien.',
+                'por_defecto' => 'Ser una comunidad educativa referente por su excelencia académica, innovación pedagógica y formación integral de estudiantes capaces de transformar su entorno con responsabilidad y solidaridad.',
             ],
             'institucion.valores' => [
-                'grupo' => 'institucion', 'etiqueta' => 'Valores franciscanos', 'tipo' => 'largo',
-                'por_defecto' => 'Paz y Bien, Fraternidad, Minoridad, Solidaridad, Excelencia Académica y Amor a María Inmaculada.',
+                'grupo' => 'institucion', 'etiqueta' => 'Valores', 'tipo' => 'largo',
+                'por_defecto' => 'Responsabilidad, Respeto, Solidaridad, Honestidad, Disciplina y Excelencia Académica.',
             ],
             'institucion.footer_descripcion' => [
                 'grupo' => 'institucion', 'etiqueta' => 'Descripción del pie de página', 'tipo' => 'largo',
-                'por_defecto' => 'Obra educativa dirigida por la Congregación de Hermanas Franciscanas de María Inmaculada. Evangelizando y educando bajo el carisma de la Beata Madre Caridad Brader.',
+                'por_defecto' => 'Institución educativa comprometida con la formación integral, la excelencia académica y el servicio a la comunidad.',
             ],
 
             // Historia.
             'historia.titulo' => [
                 'grupo' => 'historia', 'etiqueta' => 'Título', 'tipo' => 'texto',
-                'por_defecto' => 'Nuestra Historia y Carisma',
+                'por_defecto' => 'Nuestra Historia',
             ],
             'historia.subtitulo' => [
                 'grupo' => 'historia', 'etiqueta' => 'Subtítulo', 'tipo' => 'texto',
-                'por_defecto' => 'Legado educativo de la Congregación de Hermanas Franciscanas de María Inmaculada',
+                'por_defecto' => 'Trayectoria educativa, misión e hitos de nuestra institución',
             ],
             'historia.contenido' => [
                 'grupo' => 'historia', 'etiqueta' => 'Relato histórico', 'tipo' => 'largo',
-                'por_defecto' => 'Nuestra institución nace inspirada en la obra evangelizadora y educativa de la Beata Madre María Caridad Brader, religiosa suiza que fundó en 1893 la Congregación de Hermanas Franciscanas de María Inmaculada. Con profundo espíritu misionero, las hermanas llegaron al Ecuador para sembrar semillas de fe, cultura y promoción humana, consolidando una propuesta educativa que armoniza el rigor académico con la espiritualidad franciscana de sencillez, alegría y servicio al prójimo.',
+                'por_defecto' => 'Nuestra institución nace con el propósito de brindar una educación integral de calidad, combinando el rigor académico con la formación en valores, la cultura y el servicio a la comunidad. A lo largo de los años hemos consolidado una comunidad educativa comprometida con el aprendizaje y el bienestar de nuestros estudiantes.',
             ],
             'historia.cita_fundadora' => [
                 'grupo' => 'historia', 'etiqueta' => 'Cita fundacional', 'tipo' => 'largo',
-                'por_defecto' => '"Todo por amor a Dios y como Él lo quiere; educar el corazón y la mente para formar verdaderos apóstoles del bien."',
+                'por_defecto' => '"Educar la mente y el corazón para formar personas íntegras y comprometidas con su comunidad."',
             ],
             'historia.imagen_principal' => [
                 'grupo' => 'historia', 'etiqueta' => 'Imagen principal', 'tipo' => 'imagen',
@@ -157,7 +155,7 @@ class PortalContenido
             ],
             'comunidad.subtitulo' => [
                 'grupo' => 'comunidad', 'etiqueta' => 'Subtítulo', 'tipo' => 'texto',
-                'por_defecto' => 'Directivos, pastoral, consejería y organismos de participación estudiantil y familiar',
+                'por_defecto' => 'Directivos, docentes, consejería y organismos de participación estudiantil y familiar',
             ],
 
             // Útiles.
@@ -209,31 +207,31 @@ class PortalContenido
             // Pre-registro: cabecera de la solicitud de matrícula.
             'preregistro.cabecera_nombre' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Nombre de la institución (cabecera)', 'tipo' => 'texto',
-                'por_defecto' => 'UNIDAD EDUCATIVA "FRANCISCANO SALITRE"',
+                'por_defecto' => 'UNIDAD EDUCATIVA',
             ],
             'preregistro.cabecera_hermandad' => [
-                'grupo' => 'preregistro', 'etiqueta' => 'Congregación / hermandad', 'tipo' => 'texto',
-                'por_defecto' => 'HERMANAS FRANCISCANAS DE MARÍA INMACULADA',
+                'grupo' => 'preregistro', 'etiqueta' => 'Subtítulo institucional (opcional)', 'tipo' => 'texto',
+                'por_defecto' => '',
             ],
             'preregistro.cabecera_direccion' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Dirección', 'tipo' => 'texto',
-                'por_defecto' => 'DIR. AVENIDA 27 DE NOVIEMBRE Y AV. REPÚBLICA DE AUSTRIA',
+                'por_defecto' => 'DIR. AVENIDA PRINCIPAL, ECUADOR',
             ],
             'preregistro.cabecera_telefono' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Teléfono', 'tipo' => 'texto',
-                'por_defecto' => 'TELF. 2792-252',
+                'por_defecto' => 'TELF. (04) 000-0000',
             ],
             'preregistro.cabecera_amie' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Código AMIE', 'tipo' => 'texto',
-                'por_defecto' => 'AMIE: 09H04858',
+                'por_defecto' => 'AMIE: 00000000',
             ],
             'preregistro.cabecera_email' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Correo electrónico', 'tipo' => 'texto',
-                'por_defecto' => 'EMAIL: franciscanosalitre@hotmail.com',
+                'por_defecto' => 'EMAIL: secretaria@institucion.edu.ec',
             ],
             'preregistro.cabecera_ciudad' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Ciudad / país', 'tipo' => 'texto',
-                'por_defecto' => 'Salitre - Ecuador',
+                'por_defecto' => 'Ecuador',
             ],
             'preregistro.titulo_solicitud' => [
                 'grupo' => 'preregistro', 'etiqueta' => 'Título de la solicitud', 'tipo' => 'texto',

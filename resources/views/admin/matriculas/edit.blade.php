@@ -26,11 +26,17 @@
     {{-- ENCABEZADO INSTITUCIONAL --}}
     <div class="card shadow-sm mb-4 text-center">
         <div class="card-body py-3">
-            <h5 class="fw-bold mb-1">UNIDAD EDUCATIVA "FRANCISCANO SALITRE"</h5>
-            <h6 class="text-muted mb-1">HERMANAS FRANCISCANAS DE MARÍA INMACULADA</h6>
-            <small class="d-block mb-1">DIR. AVENIDA 27 DE NOVIEMBRE Y AV. REPÚBLICA DE AUSTRIA</small>
-            <small class="d-block mb-1">TELF. 2792-252 &nbsp;|&nbsp; AMIE: 09H04858 &nbsp;|&nbsp; EMAIL: franciscanosalitre@hotmail.com</small>
-            <small class="d-block">Salitre - Ecuador</small>
+            <h5 class="fw-bold mb-1">{{ \App\Support\PortalContenido::valor('preregistro.cabecera_nombre') }}</h5>
+            @if(\App\Support\PortalContenido::valor('preregistro.cabecera_hermandad'))
+            <h6 class="text-muted mb-1">{{ \App\Support\PortalContenido::valor('preregistro.cabecera_hermandad') }}</h6>
+            @endif
+            <small class="d-block mb-1">{{ \App\Support\PortalContenido::valor('preregistro.cabecera_direccion') }}</small>
+            <small class="d-block mb-1">
+                {{ \App\Support\PortalContenido::valor('preregistro.cabecera_telefono') }} &nbsp;|&nbsp;
+                {{ \App\Support\PortalContenido::valor('preregistro.cabecera_amie') }} &nbsp;|&nbsp;
+                {{ \App\Support\PortalContenido::valor('preregistro.cabecera_email') }}
+            </small>
+            <small class="d-block">{{ \App\Support\PortalContenido::valor('preregistro.cabecera_ciudad') }}</small>
             <hr class="my-2">
             <h5 class="fw-bold mb-1">FICHA DE MATRÍCULA {{ $matricula->periodo->nombre ?? '2026-2027' }}</h5>
             <small class="text-muted">DATOS GENERALES, BÁSICOS Y ACTUALIZADOS DEL ESTUDIANTE</small><br>

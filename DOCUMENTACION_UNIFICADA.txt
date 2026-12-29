@@ -1,0 +1,534 @@
+================================================================================
+ SISTEMA DE GESTION ESCOLAR - DOCUMENTACION UNIFICADA
+ Fuente unica de verdad: usuarios de prueba, estado, sprints, reglas y pendientes
+ Version: 2026-12-29 | Rama: main | Stack: Laravel 12 + SQLite/MySQL + Bootstrap 5
+================================================================================
+
+0. COMO USAR ESTE DOCUMENTO
+--------------------------------------------------------------------------------
+Empieza por la seccion 1 (usuarios de prueba) para ingresar y verificar
+cualquier modulo. El resto del documento documenta el estado real, los sprints
+ejecutados, las reglas de permisos y los pendientes. No existe otra copia de
+esta informacion en el repositorio.
+
+Al cerrar un sprint:
+  1) Actualizar la seccion 4 (estado por modulo y sprint).
+  2) Actualizar la seccion 7 (pendientes) si cambia una prioridad.
+  3) Registrar la evidencia de pruebas en la seccion 8.
+  4) No hacer push sin autorizacion expresa del usuario.
+
+ETIQUETAS DE ESTADO (unicas permitidas, texto exacto):
+  iniciado                  = trabajo comenzado, alcance aun incompleto.
+  en proceso                = funcionalidades vigentes en desarrollo/verificacion.
+  terminado                 = alcance implementado y pruebas dirigidas en verde.
+  testeado para produccion  = terminado + verificado en navegador/suite y sin
+                              bloqueos conocidos para su uso operativo.
+
+Los porcentajes son estimaciones de avance sobre el alcance previsto, no
+calificaciones de calidad. Las fases posteriores todavia no implementadas se
+listan aparte, sin asignarles una etiqueta de las cuatro anteriores.
+
+================================================================================
+ 1. USUARIOS DE PRUEBA (EMPEZAR AQUI)
+================================================================================
+Todas las credenciales fueron verificadas contra la base actual con
+Hash::check() el 2026-12-29. No se incluyen listados masivos.
+  - Cuentas institucionales (ADMIN, RECTORA, VICERRECTORA, SECRETARIA): admin123
+  - INSPECCION, DECE, DOCENTE y ESTUDIANTE: password
+  - En cuentas multirol se elige el "perfil activo" al iniciar sesion; los
+    permisos, el menu y el dashboard se resuelven contra ese perfil.
+
+1.1 PERSONAL Y DOCENTES REGISTRADOS
+--------------------------------------------------------------------------------
+| PERFIL(ES)              | NOMBRE                                  | EMAIL                   | CONTRASENA | DETALLE                       |
+|-------------------------|-----------------------------------------|-------------------------|------------|-------------------------------|
+| ADMIN                   | ADMINISTRADOR DEL SISTEMA               | admin@fake.edu.ec       | admin123   | Configuracion y /debug-data   |
+| RECTORA                 | RECTOR UNIDAD EDUCATIVA                 | rector@fake.edu.ec      | admin123   | Panel institucional           |
+| VICERRECTORA + DOCENTE  | PATRICIA ELENA CABRERA VILLACIS         | vicerrector@fake.edu.ec | admin123   | Elegir perfil; DOCENTE da     |
+|                         |                                         |                         |            | MATEMATICAS                   |
+| INSPECCION + DOCENTE    | JORGE ANDRES SALAZAR MONTENEGRO         | inspector@ue.edu.ec     | password   | Elegir perfil; DOCENTE da     |
+|                         |                                         |                         |            | HISTORIA                      |
+| DECE                    | PSICOLOGA DECE CONSEJERIA ESTUDIANTIL   | dece@fake.edu.ec        | password   | Gestion del DECE              |
+| SECRETARIA              | ADMIN SECRETARIA                        | secretaria@fake.edu.ec  | admin123   | Traslados y notas extraord.   |
+| DOCENTE                 | CHRISTIAN WILFRIDO RODRIGUEZ RIVADENEIRA| crodrigue@fake.edu.ec   | password   | ACADEMIC WRITING              |
+| DOCENTE                 | EVA DEL ROCIO ALVAREZ ROBALINO          | ealvarez@fake.edu.ec    | password   | HISTORIA, Lenguaga y          |
+|                         |                                         |                         |            | Literatrura                   |
+
+Los 4 docentes registrados con perfil DOCENTE son las 2 filas DOCENTE mas las
+2 cuentas multirol (VICERRECTORA + DOCENTE e INSPECCION + DOCENTE). Sus
+credenciales aparecen una sola vez en esta tabla.
+
+Orden sugerido para probar todo:
+  1) ADMIN       -> panel, usuarios/roles, notificaciones SMTP/WhatsApp, /debug-data.
+  2) RECTORA     -> /rector, rendimiento, riesgo, mensajes a representantes,
+                    derivaciones (solo lectura).
+  3) VICERRECTORA-> /vicerrector, luego cambiar a perfil DOCENTE (MATEMATICAS).
+  4) SECRETARIA  -> traslados, nota extraordinaria, actualizacion de datos,
+                    difusion a estudiantes + representantes y circular.
+  5) INSPECCION  -> citas, asistencia, observaciones, difusion/circular y
+                    perfil DOCENTE (HISTORIA).
+  6) DECE        -> expedientes, atenciones, acuerdos, NEE, derivaciones
+                    (gestion de seguimiento).
+  7) DOCENTE     -> aula, notas/actas, citas, planificaciones, mensajes solo a
+                    sus cursos, derivar al DECE.
+  8) ESTUDIANTE  -> dashboard, agendas, materiales, foro, mensajes a sus docentes.
+  9) REPRESENTANTE -> cuenta familiar vinculada a cualquiera de los alumnos de
+                    la tabla 1.2 (usuario y clave inicial = cedula del alumno);
+                    observaciones, citas, materiales y mensajes solo a los
+                    docentes de las materias de sus representados.
+
+1.2 DOS ALUMNOS POR PARALELO (26 paralelos x 2 = 52 estudiantes)
+--------------------------------------------------------------------------------
+Todos usan la contrasena "password". Correos extraidos de la base actual
+(alumnos.user_id -> users.email); los acentos del padrn se normalizan aqui
+para evitar el mojibake heredado de documentos anteriores.
+
+| CURSO                                | P | ESTUDIANTE                          | EMAIL                        | CLAVE    |
+|--------------------------------------|---|-------------------------------------|------------------------------|----------|
+| OCTAVO GRADO                         | A | CAMILA ESTEFANIA AGUIRRE CHAVEZ     | est.0900000103@fake.edu.ec   | password |
+| OCTAVO GRADO                         | A | VICTOR HUGO BARRETO REYES           | est.0900000110@fake.edu.ec   | password |
+| OCTAVO GRADO                         | B | GENESIS NICOLE BAQUE RIVADENEIRA    | est.0900000111@fake.edu.ec   | password |
+| OCTAVO GRADO                         | B | YADIRA MONSERRATE BARRETO REYES     | est.0900000117@fake.edu.ec   | password |
+| OCTAVO GRADO                         | C | ANDRES FELIPE BARRETO REYES         | est.0900000122@fake.edu.ec   | password |
+| OCTAVO GRADO                         | C | FERNANDO JOSUE BARRETO REYES        | est.0900000125@fake.edu.ec   | password |
+| OCTAVO GRADO                         | D | ESTEFANIA MARIA BAQUE RIVADENEIRA   | est.0900000136@fake.edu.ec   | password |
+| OCTAVO GRADO                         | D | DANIELA ESTER BARRETO REYES         | est.0900000139@fake.edu.ec   | password |
+| NOVENO GRADO                         | A | KAREN LISETTE AGUIRRE CHAVEZ        | est.0900000022@fake.edu.ec   | password |
+| NOVENO GRADO                         | A | PAULA ANDREA BAQUE RIVADENEIRA      | est.0900000020@fake.edu.ec   | password |
+| NOVENO GRADO                         | B | DARWIN ANDRES ANCHUNDIA VALENCIA    | est.0900000039@fake.edu.ec   | password |
+| NOVENO GRADO                         | B | KEVIN JOEL CANTOS BARZOLA           | est.0900000047@fake.edu.ec   | password |
+| NOVENO GRADO                         | C | VERONICA ALEJANDRA ABAD CARRANZA    | est.0900000066@fake.edu.ec   | password |
+| NOVENO GRADO                         | C | SAMANTHA ELIZABETH ALTAMIRANO GUZMAN| est.0900000058@fake.edu.ec   | password |
+| NOVENO GRADO                         | D | RAMIRO GABRIEL ANILEMA CHICAIZA     | est.0900000091@fake.edu.ec   | password |
+| NOVENO GRADO                         | D | VICTOR HUGO AVILES MENENDEZ         | est.0900000087@fake.edu.ec   | password |
+| DECIMO GRADO                         | A | MELISSA NATHALY AGUIRRE CHAVEZ      | est.0900000149@fake.edu.ec   | password |
+| DECIMO GRADO                         | A | ISAAC DAVID BAQUE RIVADENEIRA       | est.0900000150@fake.edu.ec   | password |
+| DECIMO GRADO                         | B | JOSE LUIS AGUIRRE CHAVEZ            | est.0900000155@fake.edu.ec   | password |
+| DECIMO GRADO                         | B | CAMILA ESTEFANIA BAQUE RIVADENEIRA  | est.0900000157@fake.edu.ec   | password |
+| DECIMO GRADO                         | C | SAMANTHA ELIZABETH BARRETO REYES    | est.0900000161@fake.edu.ec   | password |
+| DECIMO GRADO                         | C | ANDREA MICHELLE BRAVO MENDOZA       | est.0900000169@fake.edu.ec   | password |
+| DECIMO GRADO                         | D | ANDRES FELIPE AGUIRRE CHAVEZ        | est.0900000172@fake.edu.ec   | password |
+| DECIMO GRADO                         | D | ROBERTO ISRAEL BRAVO MENDOZA        | est.0900000179@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | A | SANTIAGO NICOLAS AGUIRRE CHAVEZ     | est.0900000185@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | A | LADY DIANA GUTIERREZ PINEDA         | est.0900000181@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | B | SOFIA ALEJANDRA CHOEZ VILLAMAR      | est.0900000192@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | B | MAURICIO XAVIER HERRERA PINCAY      | est.0900000200@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | C | KATHERINE ESTEFANIA BAQUE RIVADENEIRA| est.0900000209@fake.edu.ec  | password |
+| PRIMERO DE BACHILLERATO              | C | HUGO FERNANDO DELGADO ROMERO        | est.0900000201@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | D | JONATHAN ALEXIS AGUIRRE CHAVEZ      | est.0900000212@fake.edu.ec   | password |
+| PRIMERO DE BACHILLERATO              | D | MELISSA NATHALY CABRERA VALDIVIESO  | est.0900000216@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CIENCIAS   | A | LADY DIANA BAQUE RIVADENEIRA        | est.0900000230@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CIENCIAS   | A | VICENTE RAMON DELGADO ROMERO        | est.0900000227@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CIENCIAS   | B | JONATHAN ALEXIS BAQUE RIVADENEIRA   | est.0900000239@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CIENCIAS   | B | KAREN LISETTE BARRETO REYES         | est.0900000238@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - COMERCIO   | A | DANIEL ARTURO AGUIRRE CHAVEZ        | est.0900000245@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - COMERCIO   | A | JORGE LUIS BAQUE RIVADENEIRA        | est.0900000250@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - COMERCIO   | B | ANDRES FELIPE BRAVO MENDOZA         | est.0900000252@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - COMERCIO   | B | JOSE LUIS BRAVO MENDOZA             | est.0900000253@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CONTABILIDAD|A| ALISSON DAYANA BAQUE RIVADENEIRA  | est.0900000268@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CONTABILIDAD|A| CINDY MICHELLE CHOEZ VILLAMAR     | est.0900000269@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CONTABILIDAD|B| FATIMA CARMITA BRAVO MENDOZA      | est.0900000279@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - CONTABILIDAD|B| VICENTE RAMON BRAVO MENDOZA       | est.0900000274@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - FISICO MATEMATICA|A| GABRIELA MARIANA BARRETO REYES| est.0900000301@fake.edu.ec | password |
+| SEGUNDO DE BACHILLERATO - FISICO MATEMATICA|A| LAURA CAROLINA BRAVO MENDOZA  | est.0900000306@fake.edu.ec | password |
+| SEGUNDO DE BACHILLERATO - FISICO MATEMATICA|B| CAMILA ESTEFANIA BRAVO MENDOZA | est.0900000312@fake.edu.ec | password |
+| SEGUNDO DE BACHILLERATO - FISICO MATEMATICA|B| YOMIRA MICHELLE CHOEZ VILLAMAR  | est.0900000317@fake.edu.ec | password |
+| SEGUNDO DE BACHILLERATO - INFORMATICA | A | HUGO FERNANDO BAQUE RIVADENEIRA    | est.0900000284@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - INFORMATICA | A | JAVIER ALEJANDRO BARRETO REYES     | est.0900000287@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - INFORMATICA | B | RICARDO MANUEL AGUIRRE CHAVEZ      | est.0900000296@fake.edu.ec   | password |
+| SEGUNDO DE BACHILLERATO - INFORMATICA | B | EVELYN TATIANA BAQUE RIVADENEIRA   | est.0900000297@fake.edu.ec   | password |
+
+================================================================================
+ 2. ARQUITECTURA Y REGLAS TRANSVERSALES VIGENTES
+================================================================================
+- Control de acceso: app/Http/Middleware/RoleMiddleware.php + routes/web.php.
+  El menu lateral (resources/views/layouts/principal.blade.php) se arma segun
+  el perfil activo. Multirol: users.rol + tabla user_roles; al iniciar sesion se
+  elige el perfil activo y permisos, dashboard y menu se resuelven contra el.
+- Confirmaciones y avisos: SweetAlert2 en todas las vistas. Paginacion:
+  Bootstrap 5 en espanol (AppServiceProvider + vendor/pagination/bootstrap-5).
+- Zona horaria: 23 desfases fijos UTC-11 a UTC+11 elegibles por ADMIN,
+  aplicados en AppServiceProvider y cacheados via Institucion::actual().
+- Caches persistentes: Institucion::actual(), SiteContent y Tema con
+  invalidacion al guardar/borrar.
+
+2.1 PERMISOS DE MENSAJERIA Y CIRCULARES (web + API, ValidadorDestinatario)
+--------------------------------------------------------------------------------
+| Rol(es)                         | Alcance de destinatarios        | Circular |
+|---------------------------------|---------------------------------|----------|
+| RECTORA, VICERRECTORA           | Todos los cursos; SOLO repre-   | Si       |
+|                                 | sentantes legales               |          |
+| SECRETARIA, INSPECCION          | Todos los cursos; estudiantes + | Si       |
+|                                 | representantes                  |          |
+| DOCENTE                         | Solo estudiantes/representantes | No       |
+|                                 | de sus ClaseDocente             |          |
+| REPRESENTANTE                   | Solo docentes de las materias   | No       |
+|                                 | de los cursos/paralelos de sus  |          |
+|                                 | representados                   |          |
+| ESTUDIANTE                      | Solo sus docentes               | No       |
+
+`es_circular` se fuerza a false en backend (MensajeController y
+Api\MensajeController) para roles no autorizados, aunque manipulen el formulario
+o la API. La validacion de destinatarios esta centralizada en
+app/Services/Mensajes/ValidadorDestinatario.php.
+
+2.2 DERIVACIONES AL DECE (routes/web.php + AutorizaDece)
+--------------------------------------------------------------------------------
+- Lectura / consulta: DECE, ADMIN, RECTORA, VICERRECTORA.
+- Crear (crear/store): DECE, DOCENTE, INSPECCION. El boton "Nueva derivacion"
+  se oculta a roles de solo lectura.
+- Seguimiento y actualizacion (update): solo DECE, ADMIN
+  (AutorizaDece::soloGestion()).
+- Regla de privacidad: rectorado y vicerrectorado consultan agregados y
+  derivaciones, nunca relatorias clinicas confidenciales del DECE.
+
+2.3 NOTIFICACIONES INSTITUCIONALES
+--------------------------------------------------------------------------------
+Admin > Configuracion > Notificaciones configura SMTP y WhatsApp institucional
+(webhook generico + token). Password y token se cifran con Crypt en `ajustes` y
+nunca se devuelven a la vista. Si WhatsApp esta activo reemplaza al SMS en
+circulares (no se duplican avisos); si no, se mantiene SMS.
+
+2.4 PORTABILIDAD
+--------------------------------------------------------------------------------
+- URL de archivos '/storage' relativa; disco `local` con 'serve' => false.
+- scripts/ensure-storage-link.php (composer post-install/post-update) crea
+  public/storage como enlace RELATIVO; si falla, StoragePublicController sirve
+  /storage/{path} con proteccion contra path traversal.
+- .env.example, README.md y .gitignore (.env, *.sqlite, logs, vendor,
+  usuarios.txt, USUARIOS_PRUEBA.txt) sin rutas absolutas hardcodeadas.
+
+2.5 MARCA BLANCA DEL PORTAL (venta a cualquier escuela o colegio)
+--------------------------------------------------------------------------------
+- El producto NO esta ligado a una congregacion ni a una institucion concreta:
+  `app/Support/PortalContenido.php` define textos, lema, mision, vision y
+  valores neutros y editables desde /admin/sitio. La etiqueta del campo es
+  exactamente `Valores` (antes "Valores franciscanos").
+- La clave del lema es `institucion.lema` ("Lema institucional", valor
+  neutro). La migración `2026_12_29_000001_renombrar_clave_lema_institucional`
+  renombra la clave histórica en bases ya instaladas sin perder el valor
+  personalizado de cada institución.
+- Vistas del portal, pre-registro, ficha de matricula y seeders usan la
+  plantilla neutra; los datos personalizados de cada institucion (nombre,
+  lema, mision, vision, contacto) se editan en Admin > Sitio web sin que el
+  codigo imponga marca religiosa alguna.
+
+================================================================================
+ 3. HISTORIAL GLOBAL DE SPRINTS (orden real segun git log)
+================================================================================
+S0  Cimientos (2026-05-25, 2cfc54c): institucion, cursos, paralelos,
+    matriculas, notas, asistencia, periodos, permisos, usuarios/roles,
+    pre-registro, alta/edicion de matriculas y carrusel de portada. [terminado]
+S1  Notas, actas y reportes (2026-09-17): quimestres, actas imprimibles,
+    PDF y Excel. [terminado]
+S2  Aula virtual (base) + mensajeria interna (2026-09-17). [terminado]
+S3  Portal REPRESENTANTE (2026-09-17). [terminado]
+S4  Citas del DOCENTE (2026-09-17). [terminado]
+S5  Perfil de usuario (2026-09-17): 4 nombres, correo, celular, clave. [terminado]
+S6  Planificaciones de unidad (2026-09-18): CRUD, replica a paralelos,
+    unidad actual por fecha/clase. [terminado]
+S7  Mensajeria tipo Outlook (2026-09-18): hilos, borrado por lado, adjuntos
+    hasta 5 MB, auto-refresh 10 s, toasts, responsive, LIFO. [terminado]
+S8  Aula virtual completa (2026-09-18): agenda con seleccion multiple,
+    materiales, grupos equilibrados con descarga JPG. [terminado]
+S9  Portal ESTUDIANTE (2026-09-19): tarjetas, agenda/materiales, foro,
+    mensajeria solo a sus docentes, marcar agenda entregada. [terminado]
+S10 Citas de INSPECCION + difusion por alcance + zona horaria (2026-10-03,
+    c562267; ampliado 2026-10-11 y 2026-10-19). [terminado]
+S11 Asistencia por aula, observaciones compartidas, catalogo de tipos,
+    portal administrable, panel ADMIN, apariencia/temas, pre-registro,
+    utiles, comunidad, malla curricular y distributivo (2026-10/11). [terminado]
+S12 Paneles directivos, rendimiento/riesgo, paginacion Bootstrap 5,
+    SweetAlert2 y endurecimiento de login (2026-11-16/17, cd48dfa). [terminado]
+S13 Modulo DECE, 8 sprints propios (2026-11-12, 660eb51; detalle en 4.7).
+    [terminado]
+S14 Mensajeria por rol, validacion centralizada, circulares, notificaciones
+    SMTP/WhatsApp y portabilidad (2026-12-27, 5e83af7). [testeado para produccion]
+S15 Consulta de derivaciones para rector/vicerrector y proteccion de
+    /debug-data (2026-12-27, b392679). [testeado para produccion]
+
+================================================================================
+ 4. ESTADO POR MODULO Y SPRINTS EJECUTADOS
+================================================================================
+4.1 ALUMNO / ESTUDIANTE .......................... [testeado para produccion]
+    Avance estimado: ~95% | Confirmado listo por el usuario.
+    Sprints:
+      S0  Cimientos, pre-registro y matriculas (2026-05-25) .... [terminado]
+      S2  Aula virtual base y mensajeria interna (2026-09-17) .. [terminado]
+      S5  Perfil de usuario (2026-09-17) ..................... [terminado]
+      S7  Mensajeria tipo Outlook (2026-09-18) ................ [terminado]
+      S8  Aula virtual completa (2026-09-18) .................. [terminado]
+      S9  Portal ESTUDIANTE, agenda entregada y foro (09-19) ... [terminado]
+      S14 Mensajeria solo a sus docentes, sin circular (12-27) . [testeado para produccion]
+    Funcional: dashboard, materias, agenda y materiales con alerta, foro por
+    clase, perfil, circulares y mensajes restringidos a sus docentes.
+    Evidencia: EstudianteDashboardTest, AulaVirtualTest, ForoTest,
+    MensajeTest, CircularNotificacionTest, ProfileTest.
+    Menor: /estudiante/agendas existe pero no tiene item en el menu (P2).
+
+4.2 REPRESENTANTE ................................ [testeado para produccion]
+    Avance estimado: ~95% | Confirmado listo por el usuario.
+    Sprints:
+      S0  Cimientos, datos familiares y matriculas (05-25) ..... [terminado]
+      S3  Portal REPRESENTANTE: observaciones solo lectura,
+          solicitud de citas, agenda, contador (2026-09-17) .... [terminado]
+      S8  Materiales del aula en solo lectura con alerta (09-18) [terminado]
+      S9  Vinculacion con hijos y mensajeria (2026-09-19) ...... [terminado]
+      S14 Mensajeria SOLO a docentes de materias de sus hijos,
+          sin circular (2026-12-27) .......................... [testeado para produccion]
+    Funcional: dashboard, mis datos, observaciones, citas, agendas,
+    materiales, mensajes y perfil.
+    Evidencia: RepresentanteDashboardTest, Representante\DatosTest,
+    CitaRegistroTest, MensajeTest.
+
+4.3 DOCENTE ...................................... [testeado para produccion]
+    Avance estimado: ~95% | Confirmado listo por el usuario.
+    Sprints:
+      S0  Cimientos y asignacion docente (2026-05-25) .......... [terminado]
+      S1  Notas, actas PDF/Excel (2026-09-17) ................. [terminado]
+      S2  Aula virtual base (2026-09-17) ...................... [terminado]
+      S4  Citas: pendientes, calendario y resultado (09-17) .... [terminado]
+      S5  Perfil (2026-09-17) ................................ [terminado]
+      S6  Planificaciones de unidad (2026-09-18) .............. [terminado]
+      S7  Mensajeria tipo Outlook (2026-09-18) ................ [terminado]
+      S8  Aula virtual completa (2026-09-18) .................. [terminado]
+      S10 Asistencia por aula, observaciones compartidas,
+          registro de citas y tipos (2026-10/11) ............... [terminado]
+      S11 Malla curricular, distributivo y tutor docente (11-15) [terminado]
+      S14 Mensajeria solo a sus cursos, sin circular; derivacion
+          al DECE (2026-12-27) ............................... [testeado para produccion]
+    Evidencia: CitaRegistroTest, PlanificacionTest, NotasQuimestreTest,
+    ObservacionTiposTest, MensajeTest, DeceAccesoTest, DeceGestionTest.
+    Menor: "Calificaciones" en layouts/aula.blade.php:38 dice "Proximamente" (P2).
+
+4.4 INSPECCION ................................... [testeado para produccion]
+    Avance estimado: ~86% | Confirmado listo por el usuario.
+    Sprints:
+      S10 Agenda de citas propia (agendar + historial con
+          jerarquia) y difusion por alcance (2026-10-03) ....... [terminado]
+      S11 Zona horaria configurable (2026-10-03) ............... [terminado]
+      S10b Registro de citas, catalogo de tipos de observacion
+          y estadisticas (2026-10-19) ......................... [terminado]
+      S11b Asistencia + estadisticas, observaciones CRUD/impresion
+          y reportes PDF (2026-11-12) ......................... [terminado]
+      S14 Todos los cursos, difusion masiva y circular; derivacion
+          al DECE (2026-12-27) ............................... [testeado para produccion]
+    Evidencia: InspectorDashboardTest, InspectorAsistenciaEstadisticasTest,
+    InspectorCitaRegistroTest, InspectorObservacionTest, DeceGestionTest
+    (52 tests relacionados en verde).
+    Pendiente de calidad: validar bordes de asistencia/justificaciones con
+    datos reales y revisar permisos en consultas compartidas (P2).
+
+4.5 ADMINISTRADOR ................................ [testeado para produccion]
+    Avance estimado: ~90% | Confirmado listo por el usuario.
+    Sprints:
+      S0  Cimientos, usuarios/roles y permisos (05-25) ......... [terminado]
+      S5  Perfil (2026-09-17) ................................ [terminado]
+      S11 Zona horaria configurable (2026-10-03) ............... [terminado]
+      S11c Portal institucional administrable, panel ADMIN,
+          apariencia/temas, pre-registro, listas de utiles,
+          comunidad, malla y seguridad de cuentas (11-13/15) ... [terminado]
+      S12 Endurecimiento de login: limite de intentos, clave
+          temporal, cedula unica e invalidacion de sesiones
+          (2026-11-17) ....................................... [terminado]
+      S14 Notificaciones SMTP/WhatsApp con secretos cifrados y
+          portabilidad de /storage (2026-12-27) ................ [testeado para produccion]
+      S15 /debug-data restringido a auth + role:ADMIN y lectura
+          de derivaciones (2026-12-27) ........................ [testeado para produccion]
+    Evidencia: tests/Feature/Admin/*, ConfiguracionNotificacionesTest,
+    StoragePublicTest, LoginHardeningTest, MenuLateralTest, PaginacionTest.
+    Pendiente tecnico: habilitar gd en PHP (3 fallos de entorno, P1) y
+    corregir nombre duplicado de ruta admin.configuracion.apariencia (P2).
+
+4.6 SECRETARIA ................................................. [terminado]
+    Avance estimado: ~90%.
+    Sprints:
+      S11d Panel propio con rol SECRETARIA (2026-11-08) ......... [terminado]
+      S11e Correccion extraordinaria de notas y modulo de
+          traslados con buscadores (2026-11-09/10) .............. [terminado]
+      S14 Difusion masiva a estudiantes + representantes y
+          circular (2026-12-27) ............................... [testeado para produccion]
+    Evidencia: SecretariaPanelTest, ActualizacionDatosTest,
+    NotaExtraordinariaTest, TrasladoTest, MensajeTest.
+
+4.7 DECE (Consejeria Estudiantil) ............................... [terminado]
+    Avance estimado: ~82% | 11 controladores y vistas operativos.
+    Sprints propios (plan en SPRINTS_DECE.md, consolidado aqui):
+      DECE-1 Fundaciones, seguridad y catalogos (11 tablas, bitacora
+          inmutable dece_auditorias, catalogo CIE-10/MSP) ....... [terminado]
+      DECE-2 Dashboard y expediente integral (buscador, notas,
+          asistencia, observaciones, alertas tempranas) ......... [terminado]
+      DECE-3 Atenciones individuales y evidencias (PDF, max 10 MB) [terminado]
+      DECE-4 Agenda de citas y notificaciones al representante .. [terminado]
+      DECE-5 Acuerdos, actas y firma digital (3 firmas, IP/UA) .. [terminado]
+      DECE-6 NEE, adaptaciones y catalogo MSP (grados 1, 2, 3) .. [terminado]
+      DECE-7 Derivaciones internas/externas y talleres .......... [terminado]
+      DECE-8 Reportes por rango de fechas y exportacion PDF ..... [terminado]
+      S15  Derivaciones: lectura para RECTORA/VICERRECTORA y
+          gestion de seguimiento solo DECE/ADMIN (12-27) ........ [testeado para produccion]
+    Evidencia: DeceAccesoTest + DeceGestionTest (28 tests, 148 aserciones),
+    paquete DECE + Inspeccion (80 tests, 319 aserciones).
+    Pendiente antes de "testeado para produccion": confirmar en todas las
+    vistas/PDF que la relatoria confidencial no se expone a
+    rector/vicerrector y ampliar tests de bordes (P2).
+
+4.8 RECTORADO (RECTORA) ........................................ [terminado]
+    Avance estimado: ~88% (fase 1 completa; sprints 4-9 de fase posterior
+    no iniciados).
+    Sprints (fase 1 aprobada 2026-11-16):
+      R0  Base, permisos, rutas, menu y pruebas de acceso ....... [terminado]
+      R1  Panel institucional (/rector): KPI, alertas, circulares [terminado]
+      R2  Panel academico compartido con vicerrectorado ......... [terminado]
+      R3  Rendimiento academico, estudiantes en riesgo, ficha y
+          exportacion PDF/Excel ................................ [terminado]
+      S14 Compositor curso -> estudiante -> representante legal,
+          todos los cursos, difusion masiva y circular .......... [testeado para produccion]
+      S15 Consulta de derivaciones (solo lectura) ............... [testeado para produccion]
+    Evidencia: PanelDirectivoTest, RendimientoAcademicoTest,
+    RectorCitaTest, RectorDashboardTest, MensajeTest, DeceAccesoTest.
+    Pendiente: autorizaciones/resoluciones formales (fase posterior),
+    precisar el indicador "calificaciones pendientes" y mas tests de
+    exportes/indicadores (P2/P3).
+
+4.9 VICERRECTORADO (VICERRECTORA) .............................. [terminado]
+    Avance estimado: ~88% (fase 1 completa; sprints 4-9 de fase posterior
+    no iniciados).
+    Sprints (fase 1 aprobada 2026-11-16):
+      R0  Base, permisos, rutas, menu y pruebas de acceso ....... [terminado]
+      R1  KPI academicos compartidos ........................... [terminado]
+      R2  Panel academico propio (/vicerrector) ................. [terminado]
+      R3  Rendimiento academico, riesgo, ficha y exportacion .... [terminado]
+      S14 Mensajes a representantes legales, todos los cursos,
+          difusion masiva y circular ........................... [testeado para produccion]
+      S15 Consulta de derivaciones (solo lectura) ............... [testeado para produccion]
+    Evidencia: PanelDirectivoTest (--filter=Vicerrectora: 5 tests, 16
+    aserciones), RendimientoAcademicoTest, MensajeTest, DeceAccesoTest.
+    Pendiente: coordinacion curricular avanzada, juntas de curso, carga
+    horaria y autorizaciones (fase posterior, P3).
+
+4.10 PORTABILIDAD Y NOTIFICACIONES (transversal) .............. [en proceso]
+    Avance estimado: ~90%.
+      S14 URL /storage relativa, enlace simbolico relativo automatico,
+          StoragePublicController, .env.example/README, SMTP y
+          WhatsApp con secretos cifrados (2026-12-27) ........... [terminado]
+      S14b Verificacion en segundo equipo/SO y habilitacion de gd .. [en proceso]
+    No se puede declarar 100% portable hasta habilitar gd/zip/intl,
+    probar instalacion limpia en otro equipo y definir el worker de
+    colas y los secretos por entorno (P1).
+
+4.11 FASE POSTERIOR DE RECTORADO / VICERRECTORADO (no iniciada)
+    Los sprints R4 a R9 del plan directivo siguen pendientes de aprobacion
+    y NO tienen etiqueta de ejecucion: supervision docente, asistencia
+    docente e incidencias, autorizaciones/resoluciones formales, juntas de
+    curso y recuperacion pedagogica, calidad/matricula/desercion, y
+    horarios manuales (modulo R1-R11 del plan modulo_rector_vicerector,
+    tambien sin iniciar). Decisiones aprobadas: escala 7/10, barras CSS,
+    PDF/Excel con librerias ya instaladas, sin relatorias clinicas.
+
+================================================================================
+ 5. RESUELTOS RECIENTEMENTE (no repetir como pendientes)
+================================================================================
+- Menu "Derivaciones" roto para RECTORA/VICERRECTORA: resuelto; ahora tienen
+  lectura autorizada y el boton "Nueva derivacion" se oculta (b392679).
+- GET /debug-data sin autenticacion: resuelto; auth + role:ADMIN (b392679).
+- Permisos de mensajes y circulares por rol (web y API), con
+  ValidadorDestinatario y `es_circular` forzado a false (5e83af7, 31 tests).
+- Notificaciones SMTP + WhatsApp desde Admin, con secretos cifrados (5e83af7).
+- Portabilidad de /storage y enlace relativo con respaldo
+  StoragePublicController (5e83af7).
+- Eliminados USUARIOS_PRUEBA.txt y usuarios.txt (~77 MB) y agregados a
+  .gitignore; no restaurar.
+- Notificacion al representante en POST /api/observaciones unificada con la web.
+- Marca blanca del portal: etiqueta "Valores" y contenidos por defecto neutros
+  en `PortalContenido`, seeders y vistas, para cualquier escuela o colegio.
+
+================================================================================
+ 6. PENDIENTES PRIORIZADOS
+================================================================================
+P0 (bloqueantes de produccion): NINGUNO ABIERTO. Los dos P0 anteriores
+   (menu de Derivaciones y /debug-data) estan resueltos en b392679.
+
+P1 (portabilidad / despliegue):
+  1. Habilitar la extension PHP `gd` en este XAMPP (PHP 8.4.29) y verificar
+     `zip`/`intl`. Sin `gd` fallan 3 tests preexistentes de entorno:
+     Admin\InstitucionTest (2) y Admin\PortalAdminTest (1), con
+     "LogicException: GD extension is not installed.".
+  2. Ejecutar instalacion limpia (composer install + .env + key:generate +
+     migrate --seed + storage:link + php artisan test) en un segundo equipo/SO
+     y validar fotos en /comunidad antes de declarar 100% portable.
+  3. Definir politica de queue:work en produccion (QUEUE_CONNECTION=database)
+     y aprovisionar SMTP/WhatsApp por entorno.
+
+P2 (calidad):
+  1. Confirmar en todas las vistas/PDF del DECE que la relatoria confidencial
+     no se expone a RECTORA/VICERRECTORA.
+  2. Anadir item de menu para /estudiante/agendas (o retirar la ruta).
+  3. Corregir "Proximamente" en layouts/aula.blade.php:38.
+  4. Corregir nombre duplicado de ruta admin.configuracion.apariencia.
+  5. Limpiar mojibake de acentos en textos heredados (ForoController,
+     routes/web.php, vistas antiguas y tests).
+  6. Ampliar tests de bordes de Inspeccion, DECE, exportes PDF/Excel e
+     indicadores directivos.
+
+P3 (fases posteriores, requieren aprobacion del usuario):
+  1. Rectorado: autorizaciones/resoluciones formales, PEI, incidentes
+     institucionales, calidad educativa y matricula/desercion (R6, R8).
+  2. Vicerrectorado: supervision docente, juntas de curso, recuperacion
+     pedagogica y carga horaria (R4, R7).
+  3. Horarios manuales con validaciones y contingencias (plan R1-R11).
+  4. API/UX movil adicional donde aplique.
+
+Deuda tecnica latente (sin impacto operativo hoy): 3 claves foraneas viejas
+apuntan a tablas inexistentes en bases ya migrateadas (permisos_notas y
+insumos_evaluacion); las migraciones originales estan corregidas para
+instalaciones nuevas. No hay pantalla que borre usuarios, por lo que no se
+ha reconstruido la BD.
+
+================================================================================
+ 7. EVIDENCIA Y COMANDOS DE VERIFICACION
+================================================================================
+Ultima ejecucion completa (2026-12-29): 540 passed, 3 failed (2723 assertions).
+Los 3 fallos son exclusivamente por ausencia de `gd` en el entorno local.
+Pruebas dirigidas verificadas:
+  - MensajeTest + CircularNotificacionTest: 31 passed, 141 assertions.
+  - ConfiguracionNotificacionesTest + StoragePublicTest + mensajes: 45 passed,
+    191 assertions.
+  - DeceAccesoTest + DeceGestionTest: 28 passed, 148 assertions.
+  - Paquete DECE + Inspeccion: 80 passed, 319 assertions.
+  - --filter=Vicerrectora: 5 passed, 16 assertions.
+  - PanelDirectivoTest + RendimientoAcademicoTest: 25 passed, 112 assertions.
+
+Comandos (PowerShell, desde la raiz del proyecto):
+  & "C:\xampp\php\php.exe" artisan test
+  & "C:\xampp\php\php.exe" artisan test tests/Feature/MensajeTest.php tests/Feature/CircularNotificacionTest.php
+  & "C:\xampp\php\php.exe" artisan test tests/Feature/Dece/DeceAccesoTest.php tests/Feature/Dece/DeceGestionTest.php
+  & "C:\xampp\php\php.exe" artisan test --filter=Vicerrectora
+  & "C:\xampp\php\php.exe" artisan route:list --path=dece
+  & "C:\xampp\php\php.exe" artisan route:list --path=inspeccion
+  & "C:\xampp\php\php.exe" -m    (comprobar gd, zip, intl)
+
+================================================================================
+ 8. FUENTES CONSOLIDADAS (sin duplicidad)
+================================================================================
+El contenido de estos archivos se fusiono, actualizo o descarto aqui y ya no
+debe mantenerse por separado:
+  - ESTADO_ACTUAL_Y_PENDIENTES.txt  -> secciones 2, 4, 5, 6, 7.
+  - ESTADO_ROLES_MODULOS.txt        -> secciones 2 y 4 (inventario obsoleto
+                                       superado por el estado real verificado).
+  - SPRINTS.md.txt                  -> secciones 3 y 4 (historial de git;
+                                       notas de 2026-10 ya corregidas).
+  - SPRINTS_DECE.md                 -> seccion 4.7 (sprints DECE 1-8).
+  - REQUERIMIENTOS_RECTOR_VICERRECTOR.txt -> secciones 4.8, 4.9 y 4.11
+                                       (fase 1 aprobada; decisiones y
+                                       bitacora conservadas en resumen).
+  - modulo_rector_vicerector.txt    -> seccion 4.11 (plan R1-R11 sin iniciar).
+  - AUDITORIAS.txt                  -> descartado: era un prompt/instruccion
+                                       de auditoria, no un informe de resultados.
+  - USUARIOS_PRUEBA.txt / usuarios.txt -> eliminados; credenciales minimas
+                                       verificadas en seccion 1.
+  - Doc-*.txt                       -> copias renombradas de los anteriores,
+                                       retiradas para evitar duplicidad.
+
+================================================================================
+ FIN DEL DOCUMENTO - actualizar al cerrar cada sprint
+================================================================================

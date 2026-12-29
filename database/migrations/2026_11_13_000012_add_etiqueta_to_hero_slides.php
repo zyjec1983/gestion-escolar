@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Etiqueta corta del carrusel (badge sobre el título).
  *
  * Qué hace: permite que cada slide del portal muestre una insignia como
- * "Carisma Franciscano" o "Innovación pedagógica", editable desde el panel.
+ * "Excelencia académica" o "Innovación pedagógica", editable desde el panel.
  * Conecta con: App\Models\HeroSlide y Admin\HeroSlideController.
  */
 return new class extends Migration

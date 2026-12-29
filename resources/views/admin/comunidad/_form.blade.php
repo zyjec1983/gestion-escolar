@@ -17,14 +17,14 @@
     <div class="col-md-6">
         <label class="form-label">Nombres y apellidos <span class="text-danger">*</span></label>
         <input type="text" name="nombre" class="form-control" required maxlength="255"
-            value="{{ old('nombre', $miembro->nombre ?? '') }}" placeholder="Ej. Hna. María del Carmen Pérez">
+            value="{{ old('nombre', $miembro->nombre ?? '') }}" placeholder="Ej. Mg. María del Carmen Pérez">
     </div>
     <div class="col-md-6">
         <label class="form-label">Área o grupo <span class="text-danger">*</span></label>
         <input type="text" name="area" class="form-control" required maxlength="120" list="areasComunidad"
             value="{{ old('area', $miembro->area ?? '') }}" placeholder="Ej. Rectorado, DECE, Matemáticas, Inglés">
         <datalist id="areasComunidad">
-            @foreach(['Rectorado', 'Vicerrectorado', 'Secretaría', 'Inspección', 'DECE', 'Pastoral', 'Matemáticas', 'Lengua y Literatura', 'Ciencias Naturales', 'Inglés', 'Estudiantes', 'Representantes'] as $areaSugerida)
+            @foreach(['Rectorado', 'Vicerrectorado', 'Secretaría', 'Inspección', 'DECE', 'Bienestar Estudiantil', 'Matemáticas', 'Lengua y Literatura', 'Ciencias Naturales', 'Inglés', 'Estudiantes', 'Representantes'] as $areaSugerida)
             <option value="{{ $areaSugerida }}"></option>
             @endforeach
         </datalist>
