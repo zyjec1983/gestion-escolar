@@ -4,9 +4,6 @@
 
 @push('styles')
 <style>
-    .sec-hero {
-        background: linear-gradient(135deg, #0f766e 0%, #0891b2 100%);
-    }
     .sec-kpi, .sec-panel {
         transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
@@ -35,26 +32,21 @@
 
 @section('contenido')
 <div class="container-fluid">
-    <div class="sec-hero rounded-4 p-3 p-md-4 mb-4 text-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="min-w-0">
-                <span class="badge bg-white text-dark mb-2">Secretaría General</span>
-                <h4 class="mb-1">
-                    <i class="bi bi-person-vcard me-2"></i>Panel de Secretaría
-                </h4>
-                <div class="small text-white-50">
-                    {{ $usuario['nombre_corto'] ?? $usuario['nombre'] ?? '' }} · {{ $usuario['periodo_lectivo'] ?? '' }}
-                </div>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('admin.pre-registros.index', ['filtro' => 'pendiente']) }}"
-                   class="btn btn-light btn-sm">
-                    <i class="bi bi-clipboard-check me-1"></i>Revisar solicitudes
-                </a>
-                <a href="{{ route('actualizacion.index') }}" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-pencil-square me-1"></i>Actualizar datos
-                </a>
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Panel de Secretaría</h4>
+            <small class="text-muted">
+                {{ $usuario['nombre_corto'] ?? $usuario['nombre'] ?? '' }} · {{ $usuario['periodo_lectivo'] ?? '' }}
+            </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.pre-registros.index', ['filtro' => 'pendiente']) }}"
+               class="btn btn-primary btn-sm">
+                <i class="bi bi-clipboard-check me-1"></i>Revisar solicitudes
+            </a>
+            <a href="{{ route('actualizacion.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-pencil-square me-1"></i>Actualizar datos
+            </a>
         </div>
     </div>
 

@@ -4,9 +4,6 @@
 
 @push('styles')
 <style>
-    .traslados-hero {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #0f172a 100%);
-    }
     .kpi-traslado {
         transition: transform .2s ease, box-shadow .2s ease;
     }
@@ -54,23 +51,20 @@
 
 @section('contenido')
 <div class="container-fluid">
-    <div class="traslados-hero rounded-4 p-3 p-md-4 mb-4 text-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <span class="badge bg-white text-dark mb-2">Módulo de gestión de expedientes</span>
-                <h4 class="mb-1"><i class="bi bi-arrow-left-right me-2"></i>Traslados e historial académico</h4>
-                <div class="small text-white-50">
-                    Registro de ingresos y salidas, check-list documental dinámico, homologación de notas y certificados institucionales.
-                </div>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('traslados.create') }}" class="btn btn-light btn-sm fw-semibold">
-                    <i class="bi bi-plus-lg me-1"></i>Nuevo registro de traslado
-                </a>
-                <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
-                </a>
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-arrow-left-right me-2"></i>Traslados e historial académico</h4>
+            <p class="text-muted small mb-0">
+                Registro de ingresos y salidas, check-list documental dinámico, homologación de notas y certificados institucionales.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('traslados.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Nuevo registro de traslado
+            </a>
+            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
         </div>
     </div>
 

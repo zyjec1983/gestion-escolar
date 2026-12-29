@@ -4,9 +4,6 @@
 
 @push('styles')
 <style>
-    .expediente-hero {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 60%, #0f172a 100%);
-    }
     .requisito-recibido { border-left: 4px solid #198754; }
     .requisito-faltante { border-left: 4px solid #dc3545; }
     .requisito-opcional { border-left: 4px solid #adb5bd; }
@@ -47,36 +44,32 @@
     $esIngreso = $expediente->tipo === \App\Models\ExpedienteTraslado::TIPO_INGRESO;
 @endphp
 <div class="container-fluid">
-    <div class="expediente-hero rounded-4 p-3 p-md-4 mb-4 text-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge bg-{{ $expediente->tipoBadge() }}">{{ mb_strtoupper($expediente->tipoLabel()) }}</span>
-                    <span class="badge bg-{{ $expediente->estadoBadge() }}">{{ $expediente->estadoLabel() }}</span>
-                    @if($cerrado)
-                        <span class="badge bg-dark border border-light"><i class="bi bi-lock me-1"></i>Inmutable</span>
-                    @endif
-                </div>
-                <h4 class="mb-1">{{ $expediente->nombreAlumno() }}</h4>
-                <div class="small text-white-50">
-                    {{ $expediente->alumno?->numero_cedula ?: $expediente->alumno?->codigo }}
-                    · {{ $expediente->institucion }}
-                    · {{ $expediente->fecha_traslado?->format('d/m/Y') }}
-                </div>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('traslados.index') }}" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-arrow-left me-1"></i>Listado
-                </a>
-                <a href="{{ route('traslados.historial.pdf', $expediente) }}" class="btn btn-light btn-sm">
-                    <i class="bi bi-file-earmark-pdf me-1"></i>Historial PDF
-                </a>
-                @if($expediente->tipo === 'salida' && $expediente->puedeEmitirCertificadoSalida())
-                    <a href="{{ route('traslados.certificado.pdf', $expediente) }}" class="btn btn-danger btn-sm">
-                        <i class="bi bi-file-earmark-check me-1"></i>Certificado de salida
-                    </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-folder2-open me-2"></i>{{ $expediente->nombreAlumno() }}</h4>
+            <p class="text-muted small mb-0">
+                <span class="badge bg-{{ $expediente->tipoBadge() }}">{{ mb_strtoupper($expediente->tipoLabel()) }}</span>
+                <span class="badge bg-{{ $expediente->estadoBadge() }}">{{ $expediente->estadoLabel() }}</span>
+                @if($cerrado)
+                    <span class="badge bg-dark"><i class="bi bi-lock me-1"></i>Inmutable</span>
                 @endif
-            </div>
+                {{ $expediente->alumno?->numero_cedula ?: $expediente->alumno?->codigo }}
+                · {{ $expediente->institucion }}
+                · {{ $expediente->fecha_traslado?->format('d/m/Y') }}
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('traslados.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Listado
+            </a>
+            <a href="{{ route('traslados.historial.pdf', $expediente) }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Historial PDF
+            </a>
+            @if($expediente->tipo === 'salida' && $expediente->puedeEmitirCertificadoSalida())
+                <a href="{{ route('traslados.certificado.pdf', $expediente) }}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-check me-1"></i>Certificado de salida
+                </a>
+            @endif
         </div>
     </div>
 

@@ -4,9 +4,6 @@
 
 @push('styles')
 <style>
-    .traslado-hero {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 60%, #0f172a 100%);
-    }
     .seccion-titulo {
         font-size: .78rem;
         letter-spacing: .06em;
@@ -24,17 +21,16 @@
 
 @section('contenido')
 <div class="container-fluid">
-    <div class="traslado-hero rounded-4 p-3 p-md-4 mb-4 text-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <span class="badge bg-white text-dark mb-2">Paso 1 de 2</span>
-                <h4 class="mb-1"><i class="bi bi-folder-plus me-2"></i>Nuevo registro de traslado</h4>
-                <div class="small text-white-50">Registre el expediente y luego adjunte los documentos en la ficha del estudiante.</div>
-            </div>
-            <a href="{{ route('traslados.index') }}" class="btn btn-outline-light btn-sm">
-                <i class="bi bi-arrow-left me-1"></i>Volver al listado
-            </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-folder-plus me-2"></i>Nuevo registro de traslado</h4>
+            <p class="text-muted small mb-0">
+                Paso 1 de 2: registre el expediente y luego adjunte los documentos en la ficha del estudiante.
+            </p>
         </div>
+        <a href="{{ route('traslados.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
     </div>
 
     @if($errors->any())

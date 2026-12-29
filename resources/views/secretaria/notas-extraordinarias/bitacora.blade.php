@@ -4,9 +4,6 @@
 
 @push('styles')
 <style>
-    .bitacora-hero {
-        background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-    }
     .cambio-chip {
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -27,19 +24,16 @@
     ];
 @endphp
 <div class="container-fluid">
-    <div class="bitacora-hero rounded-4 p-3 p-md-4 mb-4 text-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <span class="badge bg-white text-dark mb-2">Registro inalterable</span>
-                <h4 class="mb-1"><i class="bi bi-journal-text me-2"></i>Bitácora de notas extraordinarias</h4>
-                <div class="small text-white-50">
-                    Historial completo de correcciones: usuario, rol, fecha exacta, IP, agente de usuario y valores anteriores y nuevos.
-                </div>
-            </div>
-            <a href="{{ route('notas-extraordinarias.index') }}" class="btn btn-light btn-sm">
-                <i class="bi bi-arrow-left me-1"></i>Volver a correcciones
-            </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-journal-text me-2"></i>Bitácora de notas extraordinarias</h4>
+            <p class="text-muted small mb-0">
+                Historial completo de correcciones: usuario, rol, fecha exacta, IP, agente de usuario y valores anteriores y nuevos. Registro inalterable.
+            </p>
         </div>
+        <a href="{{ route('notas-extraordinarias.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver a correcciones
+        </a>
     </div>
 
     <div class="card shadow-sm mb-4">
