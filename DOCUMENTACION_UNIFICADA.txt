@@ -337,8 +337,9 @@ S15 Consulta de derivaciones para rector/vicerrector y proteccion de
           de derivaciones (2026-12-27) ........................ [testeado para produccion]
     Evidencia: tests/Feature/Admin/*, ConfiguracionNotificacionesTest,
     StoragePublicTest, LoginHardeningTest, MenuLateralTest, PaginacionTest.
-    Pendiente tecnico: habilitar gd en PHP (3 fallos de entorno, P1) y
-    corregir nombre duplicado de ruta admin.configuracion.apariencia (P2).
+    Pendiente tecnico: corregir nombre duplicado de ruta
+    admin.configuracion.apariencia (P2). Extension `gd` habilitada y
+    verificada en PHP 8.4.29 (2026-12-29).
 
 4.6 SECRETARIA ................................................. [terminado]
     Avance estimado: ~90%.
@@ -411,10 +412,11 @@ S15 Consulta de derivaciones para rector/vicerrector y proteccion de
       S14 URL /storage relativa, enlace simbolico relativo automatico,
           StoragePublicController, .env.example/README, SMTP y
           WhatsApp con secretos cifrados (2026-12-27) ........... [terminado]
-      S14b Verificacion en segundo equipo/SO y habilitacion de gd .. [en proceso]
-    No se puede declarar 100% portable hasta habilitar gd/zip/intl,
-    probar instalacion limpia en otro equipo y definir el worker de
-    colas y los secretos por entorno (P1).
+      S14b `gd` habilitado en PHP 8.4.29; suite completa en verde .... [terminado]
+      S14c Verificacion en segundo equipo/SO, zip/intl y despliegue .. [en proceso]
+    No se puede declarar 100% portable hasta verificar zip/intl y
+    probar instalacion limpia en otro equipo, ademas de definir el worker
+    de colas y los secretos por entorno (P1).
 
 4.11 FASE POSTERIOR DE RECTORADO / VICERRECTORADO (no iniciada)
     Los sprints R4 a R9 del plan directivo siguen pendientes de aprobacion
@@ -441,6 +443,7 @@ S15 Consulta de derivaciones para rector/vicerrector y proteccion de
 - Notificacion al representante en POST /api/observaciones unificada con la web.
 - Marca blanca del portal: etiqueta "Valores" y contenidos por defecto neutros
   en `PortalContenido`, seeders y vistas, para cualquier escuela o colegio.
+- Extension `gd` habilitada en PHP 8.4.29: suite completa 543/543 en verde.
 
 ================================================================================
  6. PENDIENTES PRIORIZADOS
@@ -449,10 +452,10 @@ P0 (bloqueantes de produccion): NINGUNO ABIERTO. Los dos P0 anteriores
    (menu de Derivaciones y /debug-data) estan resueltos en b392679.
 
 P1 (portabilidad / despliegue):
-  1. Habilitar la extension PHP `gd` en este XAMPP (PHP 8.4.29) y verificar
-     `zip`/`intl`. Sin `gd` fallan 3 tests preexistentes de entorno:
-     Admin\InstitucionTest (2) y Admin\PortalAdminTest (1), con
-     "LogicException: GD extension is not installed.".
+  1. RESUELTO: `gd` habilitado en PHP 8.4.29 (C:\xampp\php\php.ini); los 3
+     tests que fallaban por "GD extension is not installed." ahora pasan.
+     Queda opcional verificar `zip` e `intl` (actualmente deshabilitados;
+     no bloquean la suite).
   2. Ejecutar instalacion limpia (composer install + .env + key:generate +
      migrate --seed + storage:link + php artisan test) en un segundo equipo/SO
      y validar fotos en /comunidad antes de declarar 100% portable.
@@ -487,8 +490,8 @@ ha reconstruido la BD.
 ================================================================================
  7. EVIDENCIA Y COMANDOS DE VERIFICACION
 ================================================================================
-Ultima ejecucion completa (2026-12-29): 540 passed, 3 failed (2723 assertions).
-Los 3 fallos son exclusivamente por ausencia de `gd` en el entorno local.
+Ultima ejecucion completa (2026-12-29, con `gd` habilitado):
+543 passed, 0 failed (2743 assertions).
 Pruebas dirigidas verificadas:
   - MensajeTest + CircularNotificacionTest: 31 passed, 141 assertions.
   - ConfiguracionNotificacionesTest + StoragePublicTest + mensajes: 45 passed,
